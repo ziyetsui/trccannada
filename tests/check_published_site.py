@@ -12,7 +12,7 @@ class Links(HTMLParser):
   d=dict(a)
   if 'id' in d:self.ids.append(d['id'])
   if t=='a' and 'href' in d:self.links.append(d['href'])
-x=Links();x.feed((ROOT/'index.html').read_text());assert len(x.ids)==len(set(x.ids));assert 'draft-6' in x.ids
+x=Links();x.feed((ROOT/'research.html').read_text());assert len(x.ids)==len(set(x.ids));assert 'draft-6' in x.ids
 for h in x.links:
  u=urlsplit(h)
  if u.scheme or u.netloc:continue
@@ -30,7 +30,17 @@ with sync_playwright() as p:
  c.route('https://fonts.googleapis.com/**',lambda r:r.abort());c.route('https://fonts.gstatic.com/**',lambda r:r.abort())
  c.add_init_script("""window.__spoken=[];Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[{name:'French',lang:'fr-FR'}],cancel:()=>{},speak:u=>window.__spoken.push(u.text),addEventListener:()=>{}}});window.SpeechSynthesisUtterance=function(text){this.text=text};""")
  page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(base+'#draft-6',wait_until='domcontentloaded');assert page.locator('#draft-6').count()==1
+ page.goto(base);assert page.get_by_role('heading',name='我的学习路线').is_visible()
+ page.get_by_role('link',name='做起点任务').click();unit=page.locator('[data-unit="appointment-0"]');unit.locator('summary').first.click();assert unit.locator('audio').is_visible()
+ audio=unit.locator('audio').evaluate('(audio)=>audio.currentSrc');assert c.request.get(audio).ok
+ page.goto(base);assert page.locator('#resume').is_visible()
+ page.get_by_role('link',name='做驾校改课复测').click();assert page.locator('#appointment-retest').evaluate('(e)=>e.open')
+ page.goto(base+'learning-library/#G07');page.locator('#lesson-repair').click();assert page.locator('#practice').is_visible();assert page.url.endswith('grammar-tree/#G07')
+ page.goto(base+'learning-library/#P02');page.locator('#lesson-repair').click();assert page.url.endswith('pronunciation-tree/#V1')
+ page.goto(base+'learning-library/textbooks/');assert page.get_by_role('link',name='我的学习路线').is_visible()
+ page.goto(base+'learning-library/tcf-canada/#skills');assert page.locator('#skills article a').count()==4
+ page.set_viewport_size({'width':390,'height':844});page.goto(base);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ page.goto(base+'#draft-6',wait_until='domcontentloaded');page.wait_for_url('**/research.html#draft-6');assert page.locator('#draft-6').count()==1
  assert page.locator('.source-page').count()==373;assert page.locator('.source-block').count()==4250;assert page.locator('.example-note').count()==537
  page.evaluate("location.hash='C06-E009'");page.wait_for_function("document.getElementById('C06-E009').closest('details').open")
  page.locator('#C06-E009 .say').click();assert 'peut être lavé' in page.evaluate('window.__spoken.at(-1)')

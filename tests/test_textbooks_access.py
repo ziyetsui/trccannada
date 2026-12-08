@@ -74,6 +74,7 @@ class AccessTests(unittest.TestCase):
         self.assertEqual(self.page.locator('#course').count(), 0)
         self.unlock()
         self.assertEqual(self.page.locator('#route').inner_text(), '#NA201')
+        self.assertTrue(self.page.get_by_role('link', name='用这课的表达做生活任务').is_visible())
         self.page.reload()
         self.page.get_by_label('访问码', exact=True).wait_for()
         self.assertEqual(self.page.locator('#course').count(), 0)

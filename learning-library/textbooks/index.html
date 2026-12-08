@@ -39,7 +39,7 @@
       <button id="enter" type="submit">进入学习室</button>
     </form>
     <noscript><p>解锁学习室需要 JavaScript，请在浏览器中启用后刷新。</p></noscript>
-    <p class="foot">还没有访问码？请联系分享此页面给你的人。<br><a href="../">返回公开学习库 →</a></p>
+    <p class="foot">还没有访问码？请联系分享此页面给你的人。<br><a href="../../">我的学习路线</a> · <a href="../">返回公开学习库 →</a></p>
   </section>
 </main>
 <script>
@@ -643,7 +643,12 @@ exports.init = init;
   const access = initiator.init(config, {
     rememberExpirationKey: 'textbooks.access.expiration',
     rememberPassphraseKey: 'textbooks.access.passphrase',
-    replaceHtmlCallback(html) { document.open(); document.write(html); document.close(); },
+    replaceHtmlCallback(html) { document.open(); document.write(html); document.close();
+      const routeNav = document.createElement("nav");
+      routeNav.setAttribute("aria-label", "学习路线");
+      routeNav.style.padding = ".75rem 1rem";
+      routeNav.innerHTML = '<a href="../../#map">按难点找基础练习</a> · <a href="../tcf-canada/scenarios/">用这课的表达做生活任务</a>';
+      document.body.prepend(routeNav); },
     clearLocalStorageCallback() {
       try { localStorage.removeItem('textbooks.access.expiration'); localStorage.removeItem('textbooks.access.passphrase'); } catch (_) {}
     }

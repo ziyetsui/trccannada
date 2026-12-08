@@ -129,6 +129,7 @@ class BrowserTests(unittest.TestCase):
         self.page.reload(); self.assertEqual(self.page.locator('html').get_attribute('data-theme'),theme)
         self.page.goto(self.url+'#%ZZ'); self.assertTrue(self.page.locator('#catalogue').is_visible())
         self.page.get_by_role('link',name='原有学习库',exact=True).click()
+        self.page.locator('.book-card').first.wait_for()
         self.assertEqual(self.page.locator('.book-card').count(),9)
 
 if __name__=='__main__': unittest.main()
