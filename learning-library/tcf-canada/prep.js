@@ -2,21 +2,6 @@
 (() => {
   const read = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
-  const themeButton = document.getElementById('prep-theme');
-  const setTheme = theme => {
-    document.documentElement.dataset.theme = theme;
-    themeButton.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
-    themeButton.setAttribute('aria-label', theme === 'dark' ? '切换到浅色模式' : '切换到深色模式');
-  };
-  const preference = read('francais.theme.v1');
-  const initial = ['dark', 'light'].includes(preference) ? preference :
-    (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  setTheme(initial);
-  themeButton.addEventListener('click', () => {
-    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    setTheme(theme);
-    write('francais.theme.v1', theme);
-  });
   document.querySelectorAll('[data-recall]').forEach(button => {
     button.addEventListener('click', () => {
       const answer = document.getElementById(button.getAttribute('aria-controls'));
