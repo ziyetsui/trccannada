@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两棵树 · 语法与发音的结构试作</title>
+<style>
+  :root {
+    --paper: #f7f4ec;
+    --panel: #fffdf7;
+    --ink: #1d2a25;
+    --muted: #56645e;
+    --line: #d9d5c7;
+    --branch: #a9b3a6;
+    --trunk: #8a6a4f;
+    --accent: #17664f;
+    --accent-soft: #e3efe8;
+    --focus: #0f4d3b;
+  }
+  html[data-theme="dark"] {
+    --paper: #121816;
+    --panel: #18211e;
+    --ink: #e8efe9;
+    --muted: #9fb0a7;
+    --line: #2b3833;
+    --branch: #52655c;
+    --trunk: #b08a68;
+    --accent: #80ddbd;
+    --accent-soft: #1e332c;
+    --focus: #a6f0d4;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.65 system-ui, -apple-system, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 24px; }
+  .top { padding: 44px 0 18px; }
+  .head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .eyebrow {
+    margin: 0;
+    color: var(--accent);
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: .18em 0 .35em;
+    font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+    line-height: 1.12;
+    letter-spacing: -.025em;
+  }
+  .lede { max-width: 48rem; margin: 0; color: var(--muted); }
+  #theme {
+    flex: none;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 7px 13px;
+    font: inherit;
+    font-size: .82rem;
+    cursor: pointer;
+  }
+  #theme:hover { border-color: var(--accent); }
+
+  .tabs { display: flex; gap: 8px; padding: 0 24px 18px; max-width: 72rem; margin: 0 auto; }
+  .tabs button {
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    padding: 8px 17px;
+    font: inherit;
+    font-size: .9rem;
+    cursor: pointer;
+  }
+  .tabs button:hover { border-color: var(--accent); }
+  .tabs button.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+  .stage-card {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background:
+      radial-gradient(58% 46% at 50% 100%, var(--accent-soft), transparent 72%),
+      var(--panel);
+    overflow: hidden;
+  }
+  .stage-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+  .stage { position: relative; width: 100%; min-width: 900px; aspect-ratio: 1200 / 760; }
+  #links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #chips { position: absolute; inset: 0; }
+
+  .stage-head {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .stage-head strong { font-size: .8rem; letter-spacing: .04em; color: var(--muted); }
+  .stage-head span { font-size: .74rem; color: var(--muted); opacity: .8; }
+
+  .mobile-tree { display: none; }
+  @media (max-width: 900px) {
+    .stage-scroll { display: none; }
+    .mobile-tree { display: block; padding: 18px 16px 22px; }
+  }
+  .m-trunk {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 8px 0 8px 14px;
+    border: 0;
+    border-left: 6px solid var(--trunk);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .m-trunk:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .m-trunk-kicker { color: var(--trunk); font-size: .68rem; font-weight: 700; letter-spacing: .12em; }
+  .m-trunk strong { font-size: 1.02rem; line-height: 1.35; }
+  .m-trunk small { color: var(--muted); font-size: .8rem; }
+  .m-branches { display: grid; gap: 12px; margin-left: 5px; }
+  .m-branch { position: relative; padding-left: 18px; border-left: 2px solid var(--branch); }
+  .m-branch::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: 15px;
+    width: 12px;
+    height: 2px;
+    background: var(--branch);
+  }
+  .m-branch-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    border: 1px solid var(--branch);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 8px 13px;
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .m-branch-head .key {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .m-twigs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .m-twigs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 8px 10px;
+    font: inherit;
+    font-size: .8rem;
+    cursor: pointer;
+  }
+  .m-twigs .id { color: var(--muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
+  .m-branch-head.active, .m-twigs button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .m-branch-head.active .key, .m-twigs button.active .id {
+    background: rgba(255, 255, 255, .18);
+    color: #fff;
+  }
+  html[data-theme="dark"] .m-branch-head.active,
+  html[data-theme="dark"] .m-twigs button.active { color: #06231a; }
+  html[data-theme="dark"] .m-branch-head.active .key,
+  html[data-theme="dark"] .m-twigs button.active .id {
+    background: rgba(0, 0, 0, .12);
+    color: #06231a;
+  }
+
+  .chip {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
+    color: var(--ink);
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .03);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .chip:hover { border-color: var(--accent); box-shadow: 0 3px 12px rgba(0, 0, 0, .08); }
+  .chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .chip.branch { font-weight: 650; border-color: var(--branch); padding: 6px 11px; }
+  .chip.twig { border-radius: 9px; font-size: 11.5px; padding: 4px 8px 4px 6px; }
+  .chip.trunk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    border-radius: 14px;
+    border-color: var(--trunk);
+    padding: 7px 15px 8px;
+    line-height: 1.25;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
+  }
+  .chip.trunk .key { background: transparent; color: var(--trunk); width: auto; height: auto; font-size: 9px; letter-spacing: .12em; }
+  .chip.trunk strong { font-size: 12.5px; }
+  .chip.trunk small { color: var(--muted); font-size: 10.5px; }
+  .chip .key {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .chip .id { margin-right: 4px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 10.5px; }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.active .key, .chip.active .id { background: rgba(255, 255, 255, .18); color: #fff; }
+  html[data-theme="dark"] .chip.active { color: #06231a; }
+  html[data-theme="dark"] .chip.active .key, html[data-theme="dark"] .chip.active .id { color: #06231a; background: rgba(0, 0, 0, .12); }
+
+  .link { fill: none; stroke: var(--branch); stroke-linecap: round; }
+  .link.branch { stroke-width: 6; }
+  .link.twig { stroke-width: 1.8; opacity: .75; }
+  .link.branch.active { stroke: var(--accent); stroke-width: 7; }
+  .trunk-line { fill: none; stroke: var(--trunk); stroke-width: 22; stroke-linecap: round; }
+  .root { fill: none; stroke: var(--trunk); stroke-width: 4.5; opacity: .3; stroke-linecap: round; }
+  .ground { stroke: var(--line); stroke-width: 1; }
+
+  .below {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .tests { display: grid; gap: 10px; align-content: start; }
+  .tests-title {
+    margin: 4px 0 2px;
+    color: var(--muted);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+  }
+  .test {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 12px 14px;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color .15s ease;
+  }
+  .test:hover { border-color: var(--accent); }
+  .test.active { border-color: var(--accent); background: var(--accent-soft); }
+  .test:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .test-no { flex: none; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; font-size: .78rem; padding-top: 2px; }
+  .test-body strong { display: block; font-size: .98rem; line-height: 1.4; }
+  .test-body small { display: block; margin-top: 2px; color: var(--muted); font-size: .82rem; }
+  .test-body .zh { display: block; margin-top: 3px; color: var(--muted); font-size: .8rem; }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    padding: 22px 24px;
+    min-height: 240px;
+  }
+  .kicker { margin: 0; color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .panel h2 { margin: .25em 0 .45em; font-size: 1.35rem; line-height: 1.3; letter-spacing: -.015em; }
+  .panel h2:focus { outline: none; }
+  .panel h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .panel h2 .id { color: var(--muted); font-size: .95rem; font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .panel .lead { margin: 0 0 14px; color: var(--ink); }
+  .panel .role { margin: 0 0 12px; color: var(--accent); font-weight: 600; }
+  .panel .note { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
+  .panel .translation { margin: -2px 0 12px; color: var(--muted); font-size: .94rem; }
+  .panel .hint { margin: 12px 0 0; color: var(--muted); font-size: .86rem; }
+  .gloss { color: var(--muted); font-size: .82em; }
+  .examples { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .examples li {
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    font-size: .97rem;
+    line-height: 1.5;
+  }
+  .examples b { color: var(--accent); }
+  .breakdown { display: grid; gap: 6px; margin: 14px 0; }
+  .breakdown div {
+    display: grid;
+    grid-template-columns: 5.2rem 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 11px;
+    border-left: 2px solid var(--accent);
+    border-radius: 0 9px 9px 0;
+    background: var(--accent-soft);
+  }
+  .breakdown span { color: var(--muted); font-size: .78rem; }
+  .breakdown b { font-size: .95rem; font-weight: 600; }
+  .legend { display: grid; gap: 9px; margin: 14px 0 0; }
+  .legend div { display: grid; grid-template-columns: 4.2rem 1fr; gap: 10px; font-size: .9rem; }
+  .legend b { color: var(--accent); }
+  .legend span { color: var(--muted); }
+  .subs {
+    display: grid;
+    gap: 7px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .subs div { display: grid; grid-template-columns: 2.2rem 1fr; gap: 8px; font-size: .84rem; }
+  .subs b { color: var(--accent); }
+  .subs span { color: var(--muted); }
+  .twig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .twig-grid button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    padding: 9px 10px;
+    font: inherit;
+    font-size: .9rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .twig-grid button:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .twig-grid .id { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+  .audio { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+  .audio audio { width: 100%; height: 34px; display: block; }
+  .audio p { margin: 6px 0 0; color: var(--muted); font-size: .76rem; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent);
+    padding: 7px 13px;
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--accent); color: var(--paper); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; }
+  .compare div { padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); }
+  .compare span { display: block; color: var(--muted); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+  .compare p { margin: 4px 0 0; font-size: .86rem; line-height: 1.45; }
+  .compare .new { border-color: var(--accent); }
+  .compare .new span { color: var(--accent); }
+
+  .node-groups { display: grid; gap: 14px; margin-top: 14px; }
+  .node-group h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 7px;
+    color: var(--muted);
+    font-size: .84rem;
+    font-weight: 600;
+  }
+  .node-group h3 b { color: var(--accent); }
+  .node-group h3 small { margin-left: auto; font-size: .72rem; font-weight: 500; }
+  .node-group .twig-grid { margin-top: 0; }
+  .anchor-mark { margin-left: auto; color: var(--accent); font-size: 8px; }
+
+  .inventory {
+    margin-top: 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    padding: 20px 22px 18px;
+  }
+  .inv-head h2 { margin: 0; font-size: 1.05rem; }
+  .inv-head p { margin: 4px 0 14px; color: var(--muted); font-size: .86rem; }
+  .inv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 22px; }
+  .inv-branch h3 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: .95rem; }
+  .inv-branch h3 .key {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .inv-branch h3 small { margin-left: auto; color: var(--muted); font-size: .72rem; font-weight: 500; }
+  .inv-sub { margin-top: 10px; }
+  .inv-sub h4 { margin: 0 0 5px; color: var(--muted); font-size: .76rem; font-weight: 600; }
+  .inv-sub h4 b { margin-right: 5px; color: var(--accent); }
+  .inv-nodes { display: flex; flex-wrap: wrap; gap: 5px; }
+  .inv-nodes button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 5px 8px;
+    font: inherit;
+    font-size: .78rem;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+  }
+  .inv-nodes button:hover { border-color: var(--accent); }
+  .inv-nodes button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .inv-nodes .id { color: var(--muted); font-size: .7rem; font-variant-numeric: tabular-nums; }
+  .inv-nodes button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .inv-nodes button.active .id { color: #fff; opacity: .85; }
+  html[data-theme="dark"] .inv-nodes button.active { color: #06231a; }
+  html[data-theme="dark"] .inv-nodes button.active .id { color: #06231a; opacity: .7; }
+  .inv-note { margin: 14px 0 0; color: var(--muted); font-size: .78rem; }
+  @media (max-width: 900px) {
+    .inv-grid { grid-template-columns: 1fr 1fr; }
+    .inv-nodes button { min-height: 44px; }
+  }
+  @media (max-width: 560px) {
+    .inv-grid { grid-template-columns: 1fr; }
+  }
+
+  footer { padding: 30px 0 54px; color: var(--muted); font-size: .8rem; }
+  footer a { color: inherit; }
+
+  @media (max-width: 860px) {
+    .head-row { flex-direction: column; }
+    .below { grid-template-columns: 1fr; }
+    .twig-grid { grid-template-columns: 1fr; }
+    .compare { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap head-row">
+    <div>
+      <p class="eyebrow">结构试作 · 不接现有进度</p>
+      <h1>两棵树，先看树干对不对</h1>
+      <p class="lede">语法和发音各一棵。语法树干是「主语 + 谓语组」，发音树干是「一个能听懂的节奏组」。先点五根主枝，再点叶子看例子；语法树上 10 片锚点叶子，其余 38 条列在树下的全量清单，发音 15 个节点全放。</p>
+    </div>
+    <button id="theme" type="button">深色</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="选择树">
+  <button type="button" data-tree="grammar" class="active">语法树</button>
+  <button type="button" data-tree="sound">发音树</button>
+</nav>
+
+<main class="wrap">
+  <section class="stage-card" aria-label="树形结构图">
+    <div class="stage-scroll">
+      <div class="stage" id="stage">
+        <svg id="links" viewBox="0 0 1200 760" aria-hidden="true"></svg>
+        <div id="chips"></div>
+      </div>
+    </div>
+    <div class="mobile-tree" id="mobile-tree"></div>
+  </section>
+
+  <section class="inventory" id="inventory" aria-labelledby="inv-title" hidden></section>
+
+  <section class="below">
+    <div class="tests" id="tests"></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>结构试作 · G01–G42 例句来自现有学习库，G43–G48 为自拟补缺；发音音频来自 UT Austin《Français interactif》（CC BY 3.0）。页面尚未经法语教师逐课审校。</p>
+</footer>
+
+<script>
+const TREES = {
+  grammar: {
+    name: '语法树',
+    trunkTitle: '主语 + 谓语组',
+    trunkSub: '动词 + 它要求的补语',
+    trunkNote: '法语的基本句是「主语组 + 谓语组」。谓语组里，动词决定它要几个补语、补语长什么样。所谓「主谓宾」只是其中一种最常见的情形，不是所有句子都必须套的三个格子。',
+    defaultPanel: {
+      compare: [
+        ['常见分法', '主 + 谓 + 宾，三个固定格子'],
+        ['这里的试法', '主语 + 动词 + 这个动词要求的补语']
+      ],
+      legend: [
+        ['树干', '换了词、换了场景仍然成立的结构：谁 + 动词 + 它要求的东西。'],
+        ['主枝', '在什么条件下，补语换成什么形式、放在哪里。'],
+        ['叶子', '具体的形式与句型，可以点开看例子。'],
+        ['补语', '动词或形容词要求/允许的补足成分，不等于中文的「宾语」。句补语（时间、地点、原因、条件）可以移动，动词补语不能随便删。'],
+        ['五类映射', '构成谓语 → A/B；确立指称 → D；放置事件 → B2；改变交际目的 → C；连接信息 → E2。'],
+        ['覆盖', '五枝共 48 条：A 5、B 18、C 6、D 9、E 10；树上 10 片锚点叶子，全量见下方清单。']
+      ]
+    },
+    branches: [
+      {
+        key: 'A', name: '槽位怎么填', angle: -72,
+        note: '谓语组内部：动词要求哪些补语、用名词组还是从句、代词放在哪里。主语在谓语组外，不算补语槽位。',
+        subs: [
+          ['A1', '直接/间接宾语代词', ['G29', 'G30']],
+          ['A2', 'y、en 与代词顺序', ['G31']],
+          ['A3', '动词与介词补语', ['G42']],
+          ['A4', '识别句：c’est 与 il est', ['G47']]
+        ],
+        twigs: [
+          {
+            id: 'G29', name: '直接宾语代词', short: '宾语代词',
+            role: '补语槽位用代词回指',
+            examples: [
+              'Cette imprimante ? Je <b>la</b> répare.',
+              'Les billets ? Tu <b>les</b> gardes.',
+              'Ce contrat ? Nous <b>le</b> signerons lundi.'
+            ],
+            note: '陈述句里代词放在变位动词之前，这是法语和英语最不一样的地方之一。肯定命令式（Donne-le-lui）和不定式（le lui donner）里位置不同；否定和复合过去时还要再判断。'
+          },
+          {
+            id: 'G30', name: '间接宾语代词', short: '间接宾语',
+            role: 'à 引出的补语用代词回指',
+            examples: [
+              'À ta tante ? Je <b>lui</b> téléphone.',
+              'Aux voisins ? Nous <b>leur</b> parlons.',
+              'À Farid ? Elle <b>lui</b> répondra.'
+            ],
+            note: 'lui / leur 回指「à + 人」。和直接宾语代词同现时，顺序通常是 le → lui，例如 Je le lui donne。'
+          }
+        ]
+      },
+      {
+        key: 'B', name: '动词怎么变', angle: -36,
+        note: '时、体、人称、语气都落在动词上。这一枝节点最多，所以再分三层：变位与语式、时体、语气。',
+        subs: [
+          ['B1', '变位与语式', ['G01', 'G02', 'G03', 'G04', 'G05', 'G17', 'G48']],
+          ['B2', '时体', ['G08', 'G09', 'G10', 'G11', 'G12', 'G13', 'G14', 'G15', 'G16', 'G44']],
+          ['B3', '语气', ['G20']]
+        ],
+        twigs: [
+          {
+            id: 'G08', name: '现在时与正在发生', short: '现在时',
+            role: '时体系统的基准',
+            examples: [
+              'Chaque jeudi, elle <b>vend</b> du fromage. <span class="gloss">（习惯）</span>',
+              'En ce moment, ils <b>sont en train de</b> charger le camion. <span class="gloss">（进行）</span>',
+              'Je <b>suis en train de</b> relire ma lettre.'
+            ],
+            note: '现在时同时可以表达习惯和当前动作；要明确突出「正在进行」，才用 être en train de。高亮的是整个结构，不是单独的 de。'
+          },
+          {
+            id: 'G09', name: 'avoir 的复合过去时', short: '复合过去',
+            role: '完成事件',
+            examples: [
+              'Nous <b>avons reçu</b> le colis hier.',
+              'Tu <b>as choisi</b> le menu lundi.',
+              'Elle <b>a perdu</b> son badge ce matin.'
+            ],
+            note: 'avoir 的现在时加过去分词，表达一个完成的事件；过去分词的配合要看宾语的位置。'
+          }
+        ]
+      },
+      {
+        key: 'C', name: '句子怎么变形', angle: 0,
+        note: '否定、疑问、强调改变的是整个句子的交际目的，不是某一个词。它们常常把变位动词包起来，或把信息拆成两截；连接（关系从句、因果、条件）则放在 E2，不塞进这一枝。',
+        subs: [
+          ['C1', '否定与疑问', ['G06', 'G07', 'G37']],
+          ['C2', '请求、命令与礼貌', ['G18', 'G24']],
+          ['C3', '语态与视角', ['G21']]
+        ],
+        twigs: [
+          {
+            id: 'G06', name: '基本否定', short: '否定',
+            role: '句子的变形：否定',
+            examples: [
+              'Je <b>ne</b> connais <b>pas</b> ce quartier.',
+              'Nous n’acceptons <b>pas</b> les chèques.',
+              'Elle <b>n’</b>habite pas ici. <span class="gloss">（省音）</span>',
+              'Je <b>n’</b>ai <b>que</b> dix minutes. <span class="gloss">（只有十分钟）</span>'
+            ],
+            note: '书面否定常用 ne…pas 包围变位动词；否定的是整个谓语，不是单独一个词。ne…que 不表示否定，而是「只」：Je n’ai que dix minutes。'
+          },
+          {
+            id: 'G07', name: '疑问与追问', short: '疑问',
+            role: '句子的变形：提问',
+            examples: [
+              '<b>Combien</b> coûte la livraison ?',
+              '<b>Pourquoi</b> partez-vous si tôt ?',
+              '<b>Où</b> puis-je imprimer ce formulaire ?',
+              '<b>Quel</b> bus va au centre-ville ?'
+            ],
+            note: '先确定要获得什么信息，再选疑问词和句型：qui / que / quoi 问人还是物，quel 直接修饰名词；语调、est-ce que 和倒装是三种不同的入口。'
+          }
+        ]
+      },
+      {
+        key: 'D', name: '名词组怎么长', angle: 36,
+        note: '名词组可以带冠词、形容词、关系从句。冠词决定指称，形容词决定限定；去掉之后，指称关系就变了。冠词不属于谓语组的补语槽位。',
+        subs: [
+          ['D1', '限定与指称', ['G25', 'G26', 'G27', 'G28', 'G32']],
+          ['D2', '名词组内部修饰', ['G35', 'G36']],
+          ['D3', '代词替代', ['G46']],
+          ['D4', '数字与日期', ['G43']]
+        ],
+        twigs: [
+          {
+            id: 'G25', name: '冠词与指称', short: '冠词',
+            role: '名词组的限定与指称',
+            examples: [
+              'Je cherche <b>une</b> cabine libre. <span class="gloss">（不定冠词）</span>',
+              'Voici un reçu. Gardez <b>le</b> reçu. <span class="gloss">（定冠词）</span>',
+              'J’adore <b>les</b> fraises. <span class="gloss">（泛指整个类别）</span>'
+            ],
+            note: '冠词不是可有可无的装饰，它决定「哪一间 / 哪一张」。第一次引入和再次指回，冠词常常不同。它是名词组的核心材料，不是谓语组的补语槽位。'
+          },
+          {
+            id: 'G35', name: '形容词的位置与配合', short: '形容词',
+            role: '名词组内部修饰',
+            examples: [
+              'Une réponse <b>précise</b> suffit.',
+              'Des portes <b>blanches</b> donnent sur la cour.',
+              'C’est mon <b>ancien</b> bureau. <span class="gloss">（以前的办公室）</span>'
+            ],
+            note: '形容词要和被修饰的名词配合；有的词换位置会换意义，ancien 放在名词前后意思不同。'
+          }
+        ]
+      },
+      {
+        key: 'E', name: '背景怎么加', angle: 72,
+        note: '时间、地点、原因、条件都可以做句补语；它们能移动、能删除而不改变句子的基本结构。方向（aller à、venir de）是动词补语，不是句补语，要分开处理。',
+        subs: [
+          ['E1', '句补语：时间、地点', ['G40', 'G41']],
+          ['E2', '逻辑与从句连接', ['G19', 'G22', 'G23', 'G33', 'G34', 'G38', 'G39', 'G45']]
+        ],
+        twigs: [
+          {
+            id: 'G40', name: '地点背景', short: '地点',
+            role: '句补语：地点背景',
+            examples: [
+              'Elle travaille <b>au</b> Canada. <span class="gloss">（地点背景，可移到句首）</span>',
+              'Au Canada, elle travaille. <span class="gloss">（同一句，背景前置）</span>',
+              'Je lis <b>dans</b> le salon. <span class="gloss">（地点背景，不是动词要求的补语）</span>'
+            ],
+            note: '地点背景可以移动；方向和来源（revenir de、aller chez）是动词补语，不能靠「地点」两个字一起记。'
+          },
+          {
+            id: 'G41', name: '时间边界与频率', short: '时间',
+            role: '句补语：时间与周期',
+            examples: [
+              'Le magasin ferme <b>à</b> dix-neuf heures.',
+              'La salle est libre <b>jusqu’à</b> midi.',
+              'Le car passe toutes <b>les</b> vingt minutes.'
+            ],
+            note: '截止、起始、周期各有固定形式；时间补语的位置比动词补语自由，但意义不能混。'
+          }
+        ]
+      }
+    ],
+    tests: [
+      {
+        s: 'Je le lui donne.', tag: '陈述句里代词在动词前', zh: '我把它给他。', target: { branch: 'A', twig: 'G29' },
+        parts: [['主语', 'Je'], ['直接宾语', 'le'], ['间接宾语', 'lui'], ['动词', 'donne']],
+        note: '两个代词都在变位动词前，顺序是 le → lui；按「主谓宾」的线性顺序写成 Je donne le lui，不是法语。肯定命令式 Donne-le-lui 和不定式 le lui donner 是例外。'
+      },
+      {
+        s: 'Les clés, je les ai prises.', tag: '话题在句外，代词回指', zh: '那些钥匙，我已经拿走了。', target: { branch: 'A', twig: 'G29' },
+        parts: [['话题', 'Les clés'], ['主语', 'je'], ['直接宾语', 'les'], ['动词', 'ai prises']],
+        note: '话题提到句外，句内用 les 回指；过去分词 prises 要和前置的直接宾语 les 配合。'
+      },
+      {
+        s: 'Il faut que tu viennes.', tag: '主干没有主谓宾', zh: '你得来。', target: { branch: 'A' },
+        parts: [['无人称主语', 'il'], ['动词', 'faut'], ['从句', 'que tu viennes']],
+        note: '主干只有 il faut + 从句；没有「宾语」这个槽位。硬套成「主谓宾」，会看不出 que 从句才是动词要求的补语。这里同时涉及 B3 的虚拟式，但结构问题在 A。'
+      },
+      {
+        s: 'Hier, elle est partie tôt.', tag: '复合过去：助动词的选择', zh: '昨天，她很早就走了。', target: { branch: 'B' },
+        parts: [['时间', 'Hier'], ['主语', 'elle'], ['动词', 'est partie'], ['副词', 'tôt']],
+        note: 'être 的复合过去里，过去分词和主语配合（partie）。B2 还管 avoir / être 的选择、未完成过去时和愈过去时。'
+      },
+      {
+        s: 'Une petite porte blanche.', tag: '形容词位置与性数配合', zh: '一扇白色的小门。', target: { branch: 'D', twig: 'G35' },
+        parts: [['限定词', 'Une'], ['形容词', 'petite'], ['名词', 'porte'], ['形容词', 'blanche']],
+        note: 'petite 在名词前，blanche 在名词后；两个形容词都要和 porte（阴性单数）配合。位置不是随机的，但也不是所有形容词都固定。'
+      },
+      {
+        s: 'Je reste parce qu’il pleut.', tag: '原因从句提供背景', zh: '我留下，因为下雨了。', target: { branch: 'E' },
+        parts: [['主句', 'Je reste'], ['连接', 'parce que'], ['从句', 'il pleut']],
+        note: '原因从句是句补语，可以前置：Parce qu’il pleut, je reste。E2 管这类连接，不把连接词塞进 C 的否定/疑问枝。'
+      }
+    ]
+  },
+
+  sound: {
+    name: '发音树',
+    trunkTitle: '一个能听懂的节奏组',
+    trunkSub: '音节 → 词 → 节奏组 → 语调',
+    trunkNote: '发音的树干不是 36 个音素，而是「一个能听懂的节奏组」：音节在组内连接，组末被突出，语调再决定它是陈述、提问还是感叹。音素是叶子，不是树干。',
+    defaultPanel: {
+      compare: [
+        ['常见分法', '元音、辅音、拼写、连读、语调，五类并列'],
+        ['这里的试法', '五枝各管一层：元音、辅音、拼写与词界、节奏与语调、听辨与变体']
+      ],
+      legend: [
+        ['树干', '听者能切出一个意义单位，并听出它在哪里结束。'],
+        ['主枝', '元音、辅音、拼写与词界、节奏与语调、听辨与变体。'],
+        ['叶子', '具体的音、拼写规则、连接方式和语调型，可以点开听。'],
+        ['变体', '法国/魁北克、快/慢、不同嗓音；不是单独一枝，而是 E 枝和每次听辨都要换样本。'],
+        ['覆盖', '五枝各 3 个节点：V1–V3 / C1–C3 / S1–S3 / R1–R3 / D1–D3。']
+      ]
+    },
+    branches: [
+      {
+        key: 'A', name: '元音怎么发', angle: -72,
+        note: '元音是叶子，不是树干。先分圆唇/不圆唇、口/鼻，再把元音放进词和节奏组里；单独读准不等于在句子里也能听懂。',
+        twigs: [
+          {
+            id: 'V1', name: '舌位和圆唇', short: '/i y u/',
+            role: '三个高元音的分工',
+            examples: ['sorti, parti, pris, mis', 'vu, cru, bu, eu', 'coucher, mourir, retourner'],
+            note: '/i/ 不圆唇，舌位前高；/y/ 在 /i/ 的舌位上把嘴唇圆起来；/u/ 圆唇、舌位后高。不要用汉语 ü 直接替代整词。',
+            recording: '034', chapter: '06'
+          },
+          {
+            id: 'V2', name: '开口度与词尾环境', short: '开口度',
+            role: '中元音的开口度与词尾辅音',
+            examples: ['chanteuse / chanteur', 'heureuse / heure', 'peut / peuvent'],
+            note: '中元音的开口度会随词尾环境变化；先听成对词，再自己读，不要只记一个固定口型。',
+            recording: '041', chapter: '08'
+          },
+          {
+            id: 'V3', name: '鼻化元音', short: '鼻化',
+            role: '口鼻同时共鸣的元音',
+            examples: ['campagne, dentiste', 'ingénieur, demain', 'mon, regardons'],
+            note: '鼻化元音不是「元音 + n」；气流同时走口腔和鼻腔，舌位和开口度仍然要保留。',
+            recording: '010', chapter: '02'
+          }
+        ]
+      },
+      {
+        key: 'B', name: '辅音怎么发', angle: -36,
+        note: '清浊、发音部位和 /ʁ/ 是辅音的主要负担；法语清辅音通常不送气，送气不是区别词义的依据。滑音和辅音群也在这一枝。',
+        twigs: [
+          {
+            id: 'C1', name: '清浊与摩擦', short: '清浊',
+            role: '辅音的辨义对立',
+            examples: ['beau, table', 'dix, regarder', 'français, œuf', 'gothique, guitare, gare'],
+            note: '法语 /p t k/ 与 /b d g/ 的区别主要在声带振动（清浊），送气不是主要区别；但实际语音里清浊还伴随其他线索，不能只靠「摸喉咙」一个动作。',
+            recording: '012', chapter: '02'
+          },
+          {
+            id: 'C2', name: '词中的 /ʁ/', short: '/ʁ/',
+            role: '法语的特征辅音',
+            examples: ['se réveiller', 'se reposer', 'se brosser', 'se raser', 'rencontrer', 'regarder'],
+            note: '/ʁ/ 在标准法语通常是舌根/小舌擦音，不是舌尖颤音；魁北克法语也以小舌音为主，个别风格或地区有颤音变体。不要用汉语 r 直接替代。',
+            recording: '028', chapter: '04'
+          },
+          {
+            id: 'C3', name: '滑音与辅音群', short: '滑音',
+            role: '半元音 /ɥ/ 与辅音群',
+            examples: ['je suis', 'huit, lui, nuit', 'depuis, ensuite'],
+            note: '/ɥ/ 从圆唇前舌位滑向 /i/；huit 和 nuit 共有 /ɥi/，不要读成 /wi/。辅音群要连成一口气，不要逐辅音加元音。',
+            recording: '037', chapter: '07'
+          }
+        ]
+      },
+      {
+        key: 'C', name: '拼写与词界', angle: 0,
+        note: '拼写是入口，不是保证。同一个音可能有多种拼法，同一个字母组合也可能有多个读法；词界上的联诵、连音、省音都发生在拼写与声音的交界处。',
+        twigs: [
+          {
+            id: 'S1', name: '拼写记号与静音词尾', short: '拼写',
+            role: '从字母到声音的对应',
+            examples: ['Noël', 'naïf', 'Loïc'],
+            note: '分音符（ë、ï）会让字母单独成音；静音词尾和联诵会让「看到的词」和「听到的词」不一致。',
+            recording: '008', chapter: '01'
+          },
+          {
+            id: 'S2', name: '联诵：词尾辅音何时出现', short: '联诵',
+            role: '词界的声音连接',
+            examples: ['un ingénieur', 'des emplois', 'les affaires'],
+            note: '联诵不是「见到元音就连」，要看词法、固定搭配和语域；必联诵、可选联诵、禁联诵要分开记。它属于节奏组内部，不是逐词拼写规则。',
+            recording: '070', chapter: '12'
+          },
+          {
+            id: 'S3', name: '连音、省音和弱 e', short: '连音',
+            role: '连续语流里的词界处理',
+            examples: ['rapidement, lentement', 'sous le bureau', 'dans le cahier'],
+            note: '连音把前一词的尾辅音接到后一词的开头；省音删去弱 e；弱 e 在自然语流里常被压缩。先按示范分组，避免逐字停顿。',
+            recording: '064', chapter: '11'
+          }
+        ]
+      },
+      {
+        key: 'D', name: '节奏与语调', angle: 36,
+        note: '节奏组是树干的核心：一组表达一个意义单位，组末音节被突出；语调再决定它是陈述、提问还是感叹。一般疑问句通常句末上升，特殊疑问句和 est-ce que 句型要分开听。',
+        twigs: [
+          {
+            id: 'R1', name: '意群、呼吸与组末突出', short: '意群',
+            role: '节奏组的分组与收尾',
+            examples: [
+              'Je visite la cathédrale.',
+              'Je visite la cathédrale Notre Dame.',
+              'Je visite la cathédrale Notre Dame à Paris.'
+            ],
+            note: '短句一个节奏组；信息多时按意义切两组，不要按词数平均切。每段一口气说完，组末音节自然被突出。',
+            recording: '080', chapter: '13'
+          },
+          {
+            id: 'R2', name: '感叹语调', short: '感叹',
+            role: '感叹句的语调与焦点',
+            examples: ['Quel beau château !', 'Quelle belle province !', 'Quelles vacances formidables !'],
+            note: '这段录音是感叹句语调；强调/对比焦点需要另一组最小对立，不能拿感叹句代替。',
+            recording: '022', chapter: '03'
+          },
+          {
+            id: 'R3', name: '提问、澄清与请求', short: '疑问语调',
+            role: '一般疑问句的语调',
+            examples: ['Tu aimes la Provence ?', 'Vous faites de la voile ?', 'Est-ce que vous partez en vacances ?'],
+            note: '一般疑问句通常句末上升；特殊疑问句和 est-ce que 句型要分开听。语调是语法的一部分，不是装饰。',
+            recording: '024', chapter: '03'
+          }
+        ]
+      },
+      {
+        key: 'E', name: '听辨与变体', angle: 72,
+        note: '真实语流里要同时处理姓名、数字、叙事顺序和不同口音；变体不是第六根枝，而是每次听辨都换样本：同一句换法国/魁北克录音再判断。',
+        twigs: [
+          {
+            id: 'D1', name: '姓名与正常语速', short: '姓名',
+            role: '电话、预约里的字母与姓名听辨',
+            examples: ['法语字母表 A–Z', '听清 G / J', '听清 E / I'],
+            note: '字母名称、姓名和正常语速；数字是另一类任务，另练，不塞进这一叶。',
+            recording: '001', chapter: '00'
+          },
+          {
+            id: 'D2', name: '叙事与陈述路标', short: '叙事',
+            role: '按连接词和组末重音跟踪事件顺序',
+            examples: ['Ils se sont fiancés en juin.', 'mariés en octobre', 'ils ont divorcé en mai.'],
+            note: '先抓事件动词和月份，再靠连接词与组末重音排顺序；不要逐词翻译。',
+            recording: '081', chapter: '13'
+          },
+          {
+            id: 'D3', name: '可懂度与自我复核', short: '可懂度',
+            role: '复核陈述句传达的信息',
+            examples: ['Il fait du soleil.', 'Il y a des nuages.', 'Il fait du soleil, mais il y a des nuages.'],
+            note: '听完先复述信息，再检查自己有没有漏掉关键词；可懂度不等于每个音都标准。',
+            recording: '020', chapter: '03'
+          }
+        ]
+      }
+    ],
+    tests: [
+      {
+        s: 'Je visite la cathédrale Notre Dame à Paris.', tag: '两个节奏组，不是一串词', zh: '我在巴黎参观圣母院。', target: { branch: 'D', twig: 'R1' },
+        parts: [['组 1', 'Je visite la cathédrale Notre Dame'], ['组 2', 'à Paris']],
+        note: '先把「参观什么」说完，再补地点；每组一口气，组末音节被突出。不是每个词都重读，也不是按词数平均切。'
+      },
+      {
+        s: 'Tu aimes la Provence ?', tag: '一般疑问：句末上升', zh: '你喜欢普罗旺斯吗？', target: { branch: 'D' },
+        parts: [['组', 'Tu aimes la Provence'], ['句调', '↗ 句末上升']],
+        note: '一般疑问句通常靠句末上升，不必倒装；特殊疑问句和 est-ce que 句型要分开听，不能一概说「疑问就升」。语调本身就是语法。'
+      },
+      {
+        s: 'Ils se sont fiancés en juin, mariés en octobre, et ils ont divorcé en mai.', tag: '按事件顺序听叙事', zh: '他们六月订婚，十月结婚，五月离婚。', target: { branch: 'E', twig: 'D2' },
+        parts: [['事件 1', 'fiancés · juin'], ['事件 2', 'mariés · octobre'], ['事件 3', 'divorcés · mai']],
+        note: '先抓事件动词和月份，再靠连接词与组末重音排顺序；不要逐词翻译。'
+      },
+      {
+        s: 'Tu as vu la rue ?', tag: '/y/ 与 /u/ 都圆唇，舌位不同', zh: '你看见那条街了吗？', target: { branch: 'A', twig: 'V1' },
+        parts: [['组', 'Tu as vu la rue'], ['对比', 'rue /ʁy/ — roue /ʁu/']],
+        note: '/y/ 和 /u/ 都圆唇，区别在舌位：/y/ 前、/u/ 后；/i/ 才是不圆唇。不要用汉语 ü 直接替代整词。'
+      },
+      {
+        s: 'beau /bo/ · peau /po/', tag: '清浊对立，不是送气', zh: 'beau 美的 · peau 皮肤', target: { branch: 'B', twig: 'C1' },
+        parts: [['词 1', 'beau /bo/'], ['词 2', 'peau /po/'], ['区别', '/b/ 浊 — /p/ 清']],
+        note: '区别主要在声带振动，不在送气；但清浊还伴随其他线索，别只靠「摸喉咙」一个动作。'
+      },
+      {
+        s: 'les amis', tag: '联诵：/z/ 出现在词界', zh: '朋友们', target: { branch: 'C', twig: 'S2' },
+        parts: [['组', 'les amis'], ['联诵', '/le.z‿a.mi/'], ['不是', '/le.a.mi/']],
+        note: '联诵不是「见到元音就连」，要看词法、固定搭配和语域；这里 les 的词尾 s 在元音前读 /z/。'
+      }
+    ]
+  }
+};
+
+const GRAMMAR_NODES = {
+  G01: { id: "G01", title: "主语与 être", rule: "être 随主语变位，用来说明身份、地点或状态。", examples: ["Les archives <b>sont</b> au sous-sol.<span class=\"gloss\">（être）</span>", "Tu <b>es</b> responsable du dossier.<span class=\"gloss\">（être）</span>", "Nous <b>sommes</b> disponibles demain.<span class=\"gloss\">（être）</span>"] },
+  G02: { id: "G02", title: "用 avoir 表达拥有与感受", rule: "年龄、饥饿和某些身体感受用 avoir 加名词。", examples: ["Mon oncle <b>a</b> soixante ans.<span class=\"gloss\">（avoir）</span>", "Vous <b>avez</b> froid dans ce bureau ?<span class=\"gloss\">（avoir）</span>", "J’<b>ai</b> encore faim après le cours.<span class=\"gloss\">（avoir）</span>"] },
+  G03: { id: "G03", title: "规则动词：-er / -ir / -re", rule: "三组规则动词各有固定词尾，先认组，再加词尾。", examples: ["Nous <b>classons</b> les reçus.<span class=\"gloss\">（classer）</span>", "Tu <b>répares</b> le volet.<span class=\"gloss\">（réparer）</span>", "Elles <b>visitent</b> le laboratoire.<span class=\"gloss\">（visiter）</span>", "Nous <b>finissons</b> le rapport. <span class=\"gloss\">（finir）</span>", "Tu <b>vends</b> ta voiture ? <span class=\"gloss\">（vendre）</span>"], note: "-er 组词尾是 -e/-es/-e/-ons/-ez/-ent；-ir 组多数在词干后加 -iss-（finir → finissons）；-re 组词尾更短（vendre → vends / vendons）。" },
+  G04: { id: "G04", title: "常见不规则动词", rule: "高频动词常有多个词干，和主语一起提取。", examples: ["Ils <b>font</b> la queue dehors.<span class=\"gloss\">（faire，现在时）</span>", "Vous <b>dites</b> votre nom au micro.<span class=\"gloss\">（dire，现在时）</span>", "Nous <b>prenons</b> le dernier traversier.<span class=\"gloss\">（prendre，现在时）</span>"] },
+  G05: { id: "G05", title: "代词式动词", rule: "主语决定自反代词的人称，动词仍需变位。", examples: ["Je <b>me</b> repose après le trajet.<span class=\"gloss\">（代词）</span>", "Nous <b>nous</b> levons avant l’aube.<span class=\"gloss\">（代词）</span>", "Vous <b>vous</b> souvenez de cette rue ?<span class=\"gloss\">（代词）</span>"] },
+  G06: { id: "G06", title: "基本否定", rule: "书面否定常用 ne…pas 包围变位动词。", examples: ["Je <b>ne</b> connais pas ce quartier.<span class=\"gloss\">（书面否定）</span>", "Nous n’acceptons <b>pas</b> les chèques.<span class=\"gloss\">（基本否定后半）</span>", "Elle <b>n’</b>habite pas ici.<span class=\"gloss\">（省音，含撇号）</span>"] },
+  G07: { id: "G07", title: "疑问与追问", rule: "按要获得的信息选疑问词，并注意句型。", examples: ["<b>Combien</b> coûte la livraison ?<span class=\"gloss\">（多少钱）</span>", "<b>Pourquoi</b> partez-vous si tôt ?<span class=\"gloss\">（问原因）</span>", "<b>Où</b> puis-je imprimer ce formulaire ?<span class=\"gloss\">（问地点）</span>"] },
+  G08: { id: "G08", title: "现在与正在发生", rule: "现在时可表达习惯或当前动作；en train de 明确突出进行。", examples: ["Chaque jeudi, elle <b>vend</b> du fromage.<span class=\"gloss\">（vendre，现在时）</span>", "En ce moment, ils sont en train <b>de</b> charger le camion.<span class=\"gloss\">（介词）</span>", "Je suis en train de <b>relire</b> ma lettre.<span class=\"gloss\">（relire，用正确形式）</span>"] },
+  G09: { id: "G09", title: "avoir 的复合过去时", rule: "avoir 的现在时加过去分词，表达完成的事件。", examples: ["Nous <b>avons reçu</b> le colis hier.<span class=\"gloss\">（recevoir）</span>", "Tu <b>as choisi</b> le menu lundi.<span class=\"gloss\">（choisir）</span>", "Elle <b>a perdu</b> son badge ce matin.<span class=\"gloss\">（perdre）</span>"] },
+  G10: { id: "G10", title: "être 的复合过去时", rule: "这一组动词用 être，过去分词与主语配合。", examples: ["Maya <b>est arrivée</b> avant midi.<span class=\"gloss\">（arriver）</span>", "Mes sœurs <b>sont parties</b> ensemble.<span class=\"gloss\">（partir）</span>", "Paul et Luc <b>sont venus</b> à pied.<span class=\"gloss\">（venir）</span>"] },
+  G11: { id: "G11", title: "用未完成过去时铺背景", rule: "描述过去持续的状态或习惯，注意人称词尾。", examples: ["À cinq ans, je <b>lisais</b> déjà.<span class=\"gloss\">（lire，过去习惯）</span>", "La route <b>était</b> déserte.<span class=\"gloss\">（être，过去背景）</span>", "Chaque hiver, nous <b>allions</b> au chalet.<span class=\"gloss\">（aller，过去习惯）</span>"] },
+  G12: { id: "G12", title: "区分背景与发生的事件", rule: "用未完成过去时铺场景，用复合过去时推进事件。", examples: ["Je <b>cuisinais</b> quand la sonnette a retenti.<span class=\"gloss\">（cuisiner，背景）</span>", "Il pleuvait quand le bus <b>est arrivé</b>.<span class=\"gloss\">（arriver，一次到达）</span>", "Pendant que vous <b>dormiez</b>, j’ai appelé le médecin.<span class=\"gloss\">（dormir，背景）</span>"] },
+  G13: { id: "G13", title: "过去之前", rule: "相对另一个过去时点更早完成，用愈过去时。", examples: ["À mon arrivée, le train <b>était parti</b>.<span class=\"gloss\">（partir，已经离站）</span>", "Elle connaissait la fin : elle <b>avait lu</b> le roman.<span class=\"gloss\">（lire）</span>", "Nous <b>avions réservé</b> avant leur appel.<span class=\"gloss\">（réserver，愈过去时）</span>"] },
+  G14: { id: "G14", title: "起点、时长与以后", rule: "depuis 表持续至参照时点，pendant 表时长，dans 表距将来事件的间隔。", examples: ["Il attend ici <b>depuis</b> huit heures.<span class=\"gloss\">（从八点到现在）</span>", "Le film commencera <b>dans</b> dix minutes.<span class=\"gloss\">（十分钟后）</span>", "J’ai loué ce vélo <b>pendant</b> trois jours.<span class=\"gloss\">（用一个介词表示已结束的持续时间）</span>"] },
+  G15: { id: "G15", title: "近未来", rule: "aller 的现在时接不定式。", examples: ["Je <b>vais prévenir</b> le gardien.<span class=\"gloss\">（prévenir，近未来）</span>", "Nous <b>allons vérifier</b> le stock.<span class=\"gloss\">（vérifier，近未来）</span>", "Les élèves <b>vont sortir</b> à midi.<span class=\"gloss\">（sortir，近未来）</span>"] },
+  G16: { id: "G16", title: "将来与将来之前", rule: "简单将来时说明未来；先将来时定位未来某时之前的完成。", examples: ["Demain, vous <b>recevrez</b> un code.<span class=\"gloss\">（recevoir，简单将来时）</span>", "D’ici vendredi, elle <b>aura fini</b> son rapport.<span class=\"gloss\">（finir，先将来时）</span>", "Quand ils <b>seront rentrés</b>, nous dînerons.<span class=\"gloss\">（rentrer，先将来时，ils 指两位男性）</span>"] },
+  G17: { id: "G17", title: "情态与义务", rule: "pouvoir、vouloir、devoir 等变位后接不定式。", examples: ["Nous <b>devons</b> porter un casque.<span class=\"gloss\">（devoir，现在时）</span>", "Tu <b>peux</b> emprunter ma clé.<span class=\"gloss\">（pouvoir，现在时）</span>", "Ils <b>veulent</b> prolonger le séjour.<span class=\"gloss\">（vouloir，现在时）</span>", "Il <b>faut</b> partir maintenant.<span class=\"gloss\">（无人称义务）</span>"], note: "pouvoir / vouloir / devoir 后接不定式；无人称的 il faut + 不定式也表示「必须 / 需要」，主语不指具体的人。" },
+  G18: { id: "G18", title: "礼貌与建议", rule: "条件式可以弱化请求，或用来提出建议。", examples: ["<b>Pourriez</b>‑vous épeler ce nom ?<span class=\"gloss\">（pouvoir，礼貌条件式）</span>", "Je <b>voudrais</b> un duplicata.<span class=\"gloss\">（vouloir，条件式）</span>", "À ta place, je <b>prendrais</b> un taxi.<span class=\"gloss\">（prendre，建议）</span>"] },
+  G19: { id: "G19", title: "条件句：三组 si", rule: "si 引导的条件句按时间关系分三组。", examples: ["Si tu <b>viens</b> demain, appelle-moi. <span class=\"gloss\">（真实条件）</span>", "Si nous avions un garage, nous <b>achèterions</b> une voiture. <span class=\"gloss\">（假设）</span>", "Si elle <b>avait su</b>, elle <b>serait venue</b>. <span class=\"gloss\">（过去假设）</span>"], note: "真实条件：si + 现在时，主句用现在时、将来时或命令式；假设：si + 未完成过去时，主句用条件式现在时；过去假设：si + 愈过去时，主句用条件式过去时。" },
+  G20: { id: "G20", title: "虚拟式", rule: "必要、愿望或疑虑等框架可要求 que 后用虚拟式。", examples: ["Il faut que tu <b>fasses</b> attention.<span class=\"gloss\">（faire）</span>", "Je souhaite qu’il <b>soit</b> présent.<span class=\"gloss\">（être）</span>", "Je doute qu’elle <b>puisse</b> venir.<span class=\"gloss\">（pouvoir）</span>"] },
+  G21: { id: "G21", title: "被动与 on", rule: "被动以受事作主语；on 可把行动者留在背景中。", examples: ["Les places sont <b>réservées</b> par la mairie.<span class=\"gloss\">（réserver，被动配合）</span>", "Le courrier a <b>été</b> distribué.<span class=\"gloss\">（复合过去时被动，填助动成分）</span>", "Dans ce service, <b>on</b> parle trois langues.<span class=\"gloss\">（填泛指人的主语代词）</span>"] },
+  G22: { id: "G22", title: "间接转述", rule: "把陈述、一般疑问与特殊疑问嵌入主句。", examples: ["Elle dit <b>que</b> son bus est complet.<span class=\"gloss\">（转述陈述）</span>", "Il demande <b>si</b> le guichet est ouvert.<span class=\"gloss\">（转述是否）</span>", "Elle demande <b>où</b> habite le guide.<span class=\"gloss\">（转述地点）</span>"] },
+  G23: { id: "G23", title: "不定式与副动词", rule: "同一主语可用不定式或 en＋现在分词连接动作。", examples: ["Il révise en <b>marchant</b>.<span class=\"gloss\">（marcher，同时）</span>", "Avant de <b>sortir</b>, vérifie la serrure.<span class=\"gloss\">（sortir）</span>", "Elle apprend en <b>faisant</b> des essais.<span class=\"gloss\">（faire）</span>", "Je <b>fais réparer</b> la voiture.<span class=\"gloss\">（让 / 请人修）</span>"], note: "不定式可以接在另一动词后（avant de sortir、apprendre à faire）；faire + 不定式表示「让 / 请人做」，是常用的使役结构。" },
+  G24: { id: "G24", title: "指示与命令", rule: "选择 tu、nous、vous 的命令式，并注意代词位置。", examples: ["<b>Fermez</b> la fenêtre, s’il vous plaît.<span class=\"gloss\">（fermer，对 vous）</span>", "<b>Allons</b> voir le responsable.<span class=\"gloss\">（aller，咱们）</span>", "Ne <b>touche</b> pas au tableau.<span class=\"gloss\">（toucher，对 tu）</span>"] },
+  G25: { id: "G25", title: "冠词与指称", rule: "第一次引入一个对象和再次指向它，冠词常不同。", examples: ["Je cherche <b>une</b> cabine libre, n’importe laquelle.<span class=\"gloss\">（不定冠词）</span>", "Voici un reçu. Gardez <b>le</b> reçu.<span class=\"gloss\">（定冠词）</span>", "J’adore <b>les</b> fraises.<span class=\"gloss\">（泛指整个类别，定冠词）</span>"] },
+  G26: { id: "G26", title: "部分冠词与数量", rule: "不定量物质常用部分冠词；数量词组后常用 de。", examples: ["Elle ajoute <b>du</b> beurre.<span class=\"gloss\">（部分冠词）</span>", "Il reste <b>de la</b> soupe.<span class=\"gloss\">（部分冠词）</span>", "Un litre <b>de</b> lait suffit.<span class=\"gloss\">（数量结构）</span>"] },
+  G27: { id: "G27", title: "名词性数", rule: "限定词和名词都有性数线索，部分复数形式不规则。", examples: ["Deux <b>chevaux</b> traversent le champ.<span class=\"gloss\">（cheval 的复数）</span>", "Voici <b>une</b> adresse utile.<span class=\"gloss\">（单数不定冠词）</span>", "Trois <b>journaux</b> arrivent chaque matin.<span class=\"gloss\">（journal 的复数）</span>"] },
+  G28: { id: "G28", title: "物主与指示限定词", rule: "物主词看被拥有的名词；指示词也受性数及起始音影响。", examples: ["Lina présente <b>son</b> amie.<span class=\"gloss\">（她的）</span>", "Regarde <b>cet</b> immeuble.<span class=\"gloss\">（这个）</span>", "Nous rangeons <b>nos</b> dossiers.<span class=\"gloss\">（我们的）</span>"] },
+  G29: { id: "G29", title: "直接宾语代词", rule: "用 le、la、les 等回指直接宾语，通常放在变位动词之前。", examples: ["Cette imprimante ? Je <b>la</b> répare.<span class=\"gloss\">（代词）</span>", "Les billets ? Tu <b>les</b> gardes.<span class=\"gloss\">（代词）</span>", "Ce contrat ? Nous <b>le</b> signerons lundi.<span class=\"gloss\">（代词）</span>"] },
+  G30: { id: "G30", title: "间接宾语代词", rule: "对 parler à、téléphoner à 等搭配，区分 lui 和 leur。", examples: ["À ta tante ? Je <b>lui</b> téléphone.<span class=\"gloss\">（代词）</span>", "Aux voisins ? Nous <b>leur</b> parlons.<span class=\"gloss\">（代词）</span>", "À Farid ? Elle <b>lui</b> répondra.<span class=\"gloss\">（代词）</span>"] },
+  G31: { id: "G31", title: "y、en 与代词位置", rule: "y 可指地点，en 可指由 de 引出的数量；留意与其他代词的次序。", examples: ["À la piscine ? J’<b>y</b> vais samedi.<span class=\"gloss\">（地点）</span>", "Des enveloppes ? J’<b>en</b> ai six.<span class=\"gloss\">（数量）</span>", "Ces cartes à Léa ? Je <b>les lui</b> donne.<span class=\"gloss\">（两个代词，按顺序）</span>"] },
+  G32: { id: "G32", title: "自指、互指与泛指", rule: "用重读代词、互指动词和不定代词处理不同指称。", examples: ["Lina a construit la table elle-<b>même</b>.<span class=\"gloss\">（亲自）</span>", "Les jumelles <b>se</b> regardent l’une l’autre.<span class=\"gloss\">（互指代词）</span>", "<b>Chacun</b> reçoit un exemplaire.<span class=\"gloss\">（填以 ch 开头、表示每个人的代词）</span>", "<b>Personne</b> n’est venu.", "<b>Aucun</b> bus ne passe le dimanche.", "<b>Tout</b> est prêt."], note: "重读代词（moi、toi、lui…）强调「谁亲自 / 谁」；互指用 se + l’un l’autre；chacun、personne、aucun、tout 各有搭配，personne / aucun 作主语时仍要 ne。" },
+  G33: { id: "G33", title: "关系词 qui、que", rule: "看关系词在从句中充当主语还是直接宾语。", examples: ["Le bus <b>qui</b> passe ici va au port.<span class=\"gloss\">（从句主语）</span>", "La photo <b>que</b> tu montres est ancienne.<span class=\"gloss\">（从句宾语）</span>", "Le guide <b>qu’</b>on attend arrive.<span class=\"gloss\">（从句宾语，含撇号）</span>"] },
+  G34: { id: "G34", title: "dont、où 与复合关系词", rule: "从动词支配、地点或介词选择关系形式。", examples: ["La ville <b>où</b> je suis né est au nord.<span class=\"gloss\">（地点）</span>", "Le budget <b>dont</b> nous disposons est limité.<span class=\"gloss\">（disposer de）</span>", "Le pont sur <b>lequel</b> je marche est récent.<span class=\"gloss\">（lequel，配合先行词）</span>"] },
+  G35: { id: "G35", title: "形容词的位置与配合", rule: "形容词和被修饰名词配合，有的词换位置会换意义。", examples: ["Une réponse <b>précise</b> suffit.<span class=\"gloss\">（précis）</span>", "Des portes <b>blanches</b> donnent sur la cour.<span class=\"gloss\">（blanc）</span>", "C’est mon <b>ancien</b> bureau.<span class=\"gloss\">（以前的办公室，把 ancien 放在名词前）</span>"] },
+  G36: { id: "G36", title: "比较与最高级", rule: "区分程度比较、同等比较和不规则比较形式。", examples: ["Ce quai est <b>aussi</b> long que l’autre.<span class=\"gloss\">（一样长）</span>", "Cette solution est <b>meilleure</b> que la précédente.<span class=\"gloss\">（bon 的比较级）</span>", "C’est <b>la plus</b> petite salle du bâtiment.<span class=\"gloss\">（最小）</span>", "Elle chante <b>mieux</b> que moi.<span class=\"gloss\">（bien 的比较级）</span>"], note: "形容词比较用 plus / moins / aussi + 形容词 + que；bon 的比较级是 meilleur；副词 bien 的比较级是 mieux，最高级是 le mieux。" },
+  G37: { id: "G37", title: "副词与细分否定", rule: "把“不再”“从不”“什么也没有”等意义区分开。", examples: ["Elle ne voyage <b>jamais</b> seule.<span class=\"gloss\">（从来不）</span>", "Nous n’avons <b>rien</b> trouvé.<span class=\"gloss\">（什么都没有）</span>", "Il répond <b>calmement</b>.<span class=\"gloss\">（用 calme 的副词形式）</span>"] },
+  G38: { id: "G38", title: "原因、结果与目的", rule: "选择连词或介词说明两个动作的逻辑关系。", examples: ["Le match est annulé <b>parce que</b> le terrain est gelé.<span class=\"gloss\">（用两个词引出直接原因）</span>", "Le terrain est gelé, <b>donc</b> le match est annulé.<span class=\"gloss\">（用一个以 d 开头的连接词引出结果）</span>", "Elle réserve tôt <b>pour</b> payer moins cher.<span class=\"gloss\">（目的＋不定式）</span>"] },
+  G39: { id: "G39", title: "对比与让步", rule: "bien que 后用虚拟式，même si 后用直陈式，malgré 后接名词组。", examples: ["Bien qu’il <b>ait</b> froid, il continue.<span class=\"gloss\">（avoir）</span>", "Même si elle <b>est</b> fatiguée, elle viendra.<span class=\"gloss\">（être，现在时）</span>", "<b>Malgré</b> le bruit, il a dormi.<span class=\"gloss\">（填一个表示“尽管”的介词）</span>"] },
+  G40: { id: "G40", title: "地点与方向", rule: "地点类型影响介词，方向和来源也要区分。", examples: ["Elle travaille <b>au</b> Canada.<span class=\"gloss\">（在加拿大）</span>", "Je reviens <b>du</b> Japon.<span class=\"gloss\">（从日本）</span>", "Demain, nous irons <b>chez</b> Léa.<span class=\"gloss\">（去 Léa 家）</span>"] },
+  G41: { id: "G41", title: "时间边界与频率", rule: "选择表达截止、起始或周期的固定形式。", examples: ["Le magasin ferme <b>à</b> dix-neuf heures.<span class=\"gloss\">（在几点）</span>", "La salle est libre <b>jusqu’à</b> midi.<span class=\"gloss\">（直到）</span>", "Le car passe toutes <b>les</b> vingt minutes.<span class=\"gloss\">（每二十分钟）</span>"] },
+  G42: { id: "G42", title: "动词选择介词", rule: "把动词和它要求的补语一起学。", examples: ["Il dépend <b>de</b> sa sœur.<span class=\"gloss\">（依靠）</span>", "Je participe <b>à</b> cette enquête.<span class=\"gloss\">（参加）</span>", "Elle essaie <b>de</b> joindre la mairie.<span class=\"gloss\">（尝试做）</span>"] },
+  G43: { id: "G43", title: "数字、日期与钟点", rule: "数字、日期和钟点各有固定写法。", examples: ["Il a <b>quatre-vingts</b> ans.", "Le rendez-vous est <b>le premier</b> mai.", "Il est <b>quinze heures trente</b>."], note: "八十写 quatre-vingts，后面再接数词时 s 消失（quatre-vingt-un）；日期用 le + 日，1 日写 le premier（1er）；通知和表格里钟点常用 24 小时制。", authored: true },
+  G44: { id: "G44", title: "最近过去 venir de", rule: "venir 的现在时 + de + 不定式，表示刚刚发生。", examples: ["Je <b>viens d’arriver</b>.", "Elle <b>vient de partir</b>.", "Nous <b>venons de recevoir</b> le colis."], note: "和 aller + 不定式（近未来）对称；de 在元音前省音成 d’。只表示「刚刚」，不代替复合过去时。", authored: true },
+  G45: { id: "G45", title: "复合关系代词 ce qui / ce que", rule: "先行词未明说或指整件事时，用 ce qui、ce que、ce dont。", examples: ["Ce <b>qui</b> me plaît, c’est le calme.", "Ce <b>que</b> je cherche, c’est une chambre.", "Ce <b>dont</b> j’ai besoin, c’est du temps."], note: "ce qui 在从句里作主语，ce que 作直接宾语，ce dont 替换动词要求的 de + 名词（avoir besoin de、parler de）。", authored: true },
+  G46: { id: "G46", title: "指示代词与物主代词", rule: "用代词替代「限定词 + 名词」，避免重复。", examples: ["Ce livre-ci est à moi ; <b>celui-là</b> est à Léa.", "J’ai oublié mon parapluie ; prête-moi <b>le tien</b>.", "Les places ? <b>Celles</b> du balcon sont libres."], note: "celui / celle / ceux / celles 替代指示词 + 名词，常带 -ci / -là；le mien / le tien / le sien 替代物主词 + 名词，冠词和性数跟着被替代的名词变。", authored: true },
+  G47: { id: "G47", title: "c’est 与 il est", rule: "指认用 c’est；说职业、身份或描述状态用 il est。", examples: ["<b>C’est</b> un professeur.", "<b>Il est</b> professeur.", "<b>C’est</b> difficile."], note: "c’est 后面可以接名词、重读代词或形容词；il est 后面接职业/身份时不加冠词（Il est professeur），也可以接形容词描述人或物。中文「他是老师」两个都可能，看后面有没有冠词。", authored: true },
+  G48: { id: "G48", title: "存在句 il y a", rule: "il y a 引出「有 / 存在」，后面接名词组。", examples: ["Il y a <b>une pharmacie</b> au coin de la rue.", "Il n’y a <b>plus de</b> pain.", "Il y a <b>beaucoup de</b> monde aujourd’hui."], note: "il 是无人称主语，不指具体的人；否定是 il n’y a pas de…，数量用 il y a beaucoup de…。它和 avoir 的「拥有」不同：Il y a un bus 是「有一班车」。", authored: true }
+};
+
+const ORIGIN = { x: 600, y: 540 };
+const VIEW = { w: 1200, h: 760 };
+const BRANCH_END = 450;
+const BRANCH_LABEL = 500;
+const TWIG_RADII = { 2: [210, 350], 3: [160, 270, 380] };
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const state = { tree: 'grammar', branchKey: null, twigId: null, testIndex: null };
+
+const svg = document.getElementById('links');
+const chips = document.getElementById('chips');
+const panel = document.getElementById('panel');
+const tests = document.getElementById('tests');
+const themeBtn = document.getElementById('theme');
+const tabs = [...document.querySelectorAll('.tabs button')];
+
+function polar(angle, r) {
+  const a = angle * Math.PI / 180;
+  return { x: ORIGIN.x + Math.sin(a) * r, y: ORIGIN.y - Math.cos(a) * r };
+}
+function perpendicular(angle, d) {
+  const a = angle * Math.PI / 180;
+  return { x: Math.cos(a) * d, y: Math.sin(a) * d };
+}
+function svgEl(tag, attrs) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+function pct(x, y) {
+  return { left: (x / VIEW.w * 100) + '%', top: (y / VIEW.h * 100) + '%' };
+}
+function currentTree() { return TREES[state.tree]; }
+function findBranch(key) { return currentTree().branches.find(b => b.key === key); }
+function findTwig(branch, id) { return branch && branch.twigs.find(t => t.id === id); }
+
+function getNode(branch, id) {
+  const twig = findTwig(branch, id);
+  if (twig) return { ...twig, anchor: true, authored: false };
+  const n = GRAMMAR_NODES[id];
+  if (!n) return null;
+  return {
+    id: n.id, name: n.title, role: n.rule,
+    examples: n.examples, note: n.note,
+    anchor: false, authored: Boolean(n.authored)
+  };
+}
+function subLayer(branch, id) {
+  if (!branch.subs) return null;
+  return branch.subs.find(sub => sub[2].includes(id)) || null;
+}
+
+function makeChip({ x, y, cls, html, label, onClick, branch, twig }) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'chip ' + cls;
+  const pos = pct(x, y);
+  btn.style.left = pos.left;
+  btn.style.top = pos.top;
+  btn.innerHTML = html;
+  btn.setAttribute('aria-label', label);
+  btn.setAttribute('aria-pressed', 'false');
+  if (branch) btn.dataset.branch = branch;
+  if (twig) btn.dataset.twig = twig;
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+
+function renderTree() {
+  const tree = currentTree();
+  svg.innerHTML = '';
+  chips.innerHTML = '';
+
+  const ground = svgEl('line', { x1: 90, y1: 680, x2: 1110, y2: 680, class: 'ground' });
+  svg.appendChild(ground);
+
+  const roots = [
+    'M600,680 C558,696 516,708 486,722',
+    'M600,680 C642,696 684,708 714,722',
+    'M600,680 C578,700 566,714 560,728',
+    'M600,680 C622,700 634,714 640,728'
+  ];
+  roots.forEach(d => svg.appendChild(svgEl('path', { d, class: 'root' })));
+  svg.appendChild(svgEl('path', { d: 'M600,680 C600,640 600,590 600,540', class: 'trunk-line' }));
+
+  tree.branches.forEach(branch => {
+    const end = polar(branch.angle, BRANCH_END);
+    const label = polar(branch.angle, BRANCH_LABEL);
+    const d = `M${ORIGIN.x},${ORIGIN.y} C${ORIGIN.x},${ORIGIN.y - 52} ${end.x},${end.y + 46} ${end.x},${end.y}`;
+    const path = svgEl('path', { d, class: 'link branch' });
+    path.dataset.branch = branch.key;
+    svg.appendChild(path);
+
+    branch.twigs.forEach((twig, i) => {
+      const count = branch.twigs.length;
+      const radii = TWIG_RADII[count] || TWIG_RADII[2];
+      const r = radii[i];
+      const side = count >= 3
+        ? (i === 0 ? -1 : i === 2 ? 1 : 0)
+        : branch.angle < 0 ? -1 : branch.angle > 0 ? 1 : (i === 0 ? -1 : 1);
+      const offset = count >= 3 ? side * 45 : side * (branch.angle === 0 ? 60 : 42);
+      const p = polar(branch.angle, r);
+      const off = perpendicular(branch.angle, offset);
+      const tx = p.x + off.x;
+      const ty = p.y + off.y;
+      const start = polar(branch.angle, r - 46);
+      const twigPath = svgEl('path', {
+        d: `M${start.x},${start.y} Q${(start.x + tx) / 2},${(start.y + ty) / 2} ${tx},${ty}`,
+        class: 'link twig'
+      });
+      twigPath.dataset.branch = branch.key;
+      twigPath.dataset.twig = twig.id;
+      svg.appendChild(twigPath);
+
+      chips.appendChild(makeChip({
+        x: tx, y: ty, cls: 'twig',
+        html: `<span class="id">${twig.id}</span>${twig.short}`,
+        label: `${twig.id} ${twig.name}`,
+        branch: branch.key, twig: twig.id,
+        onClick: () => select(branch.key, twig.id)
+      }));
+    });
+
+    chips.appendChild(makeChip({
+      x: label.x, y: label.y, cls: 'branch',
+      html: `<span class="key">${branch.key}</span>${branch.name}`,
+      label: `树枝 ${branch.key} ${branch.name}`,
+      branch: branch.key,
+      onClick: () => select(branch.key, null)
+    }));
+  });
+
+  chips.appendChild(makeChip({
+    x: 600, y: 722, cls: 'trunk',
+    html: `<span class="key">树干</span><strong>${tree.trunkTitle}</strong><small>${tree.trunkSub}</small>`,
+    label: `树干：${tree.trunkTitle}，${tree.trunkSub}`,
+    onClick: () => select(null, null)
+  }));
+
+  const head = document.createElement('div');
+  head.className = 'stage-head';
+  head.innerHTML = `<strong>${tree.name} · 试作</strong><span>树干粗 · 主枝五根 · 叶子可点</span>`;
+  chips.appendChild(head);
+
+  renderMobileTree();
+  applyActive();
+}
+
+function renderMobileTree() {
+  const tree = currentTree();
+  const host = document.getElementById('mobile-tree');
+  host.innerHTML = `
+    <button type="button" class="m-trunk" data-trunk="1">
+      <span class="m-trunk-kicker">树干</span>
+      <strong>${tree.trunkTitle}</strong>
+      <small>${tree.trunkSub}</small>
+    </button>
+    <div class="m-branches">
+      ${tree.branches.map(branch => `
+        <section class="m-branch">
+          <button type="button" class="m-branch-head" data-branch="${branch.key}" aria-pressed="false">
+            <span class="key">${branch.key}</span>${branch.name}
+          </button>
+          <div class="m-twigs">
+            ${branch.twigs.map(twig => `
+              <button type="button" data-branch="${branch.key}" data-twig="${twig.id}" aria-pressed="false">
+                <span class="id">${twig.id}</span>${twig.short}
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `).join('')}
+    </div>
+  `;
+  host.querySelector('[data-trunk]').addEventListener('click', () => select(null, null));
+  host.querySelectorAll('.m-branch-head').forEach(btn => {
+    btn.addEventListener('click', () => select(btn.dataset.branch, null));
+  });
+  host.querySelectorAll('.m-twigs button').forEach(btn => {
+    btn.addEventListener('click', () => select(btn.dataset.branch, btn.dataset.twig));
+  });
+}
+
+function applyActive() {
+  chips.querySelectorAll('.chip').forEach(chip => {
+    const isBranch = chip.dataset.branch === state.branchKey && !chip.dataset.twig;
+    const isTwig = chip.dataset.twig && chip.dataset.twig === state.twigId;
+    const on = Boolean(isBranch || isTwig);
+    chip.classList.toggle('active', on);
+    chip.setAttribute('aria-pressed', String(on));
+  });
+  svg.querySelectorAll('.link.branch').forEach(path => {
+    path.classList.toggle('active', path.dataset.branch === state.branchKey);
+  });
+  tests.querySelectorAll('.test').forEach(btn => {
+    const on = Number(btn.dataset.i) === state.testIndex;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  document.querySelectorAll('#mobile-tree [data-branch]').forEach(el => {
+    const isBranch = el.dataset.branch === state.branchKey && !el.dataset.twig;
+    const isTwig = el.dataset.twig && el.dataset.twig === state.twigId;
+    const on = Boolean(isBranch || isTwig);
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-pressed', String(on));
+  });
+  document.querySelectorAll('#inventory [data-twig]').forEach(el => {
+    const on = el.dataset.branch === state.branchKey && el.dataset.twig === state.twigId;
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function select(branchKey, twigId, opts = {}) {
+  state.testIndex = null;
+  state.branchKey = branchKey || null;
+  state.twigId = twigId || null;
+  applyActive();
+  renderPanel();
+  if (opts.focusPanel) panel.querySelector('h2')?.focus({ preventScroll: true });
+  if (opts.scrollPanel) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+  }
+}
+
+function selectTest(i) {
+  const t = currentTree().tests[i];
+  state.testIndex = i;
+  state.branchKey = t.target.branch || null;
+  state.twigId = t.target.twig || null;
+  applyActive();
+  renderPanel();
+}
+
+function renderPanel() {
+  const tree = currentTree();
+  const branch = state.branchKey ? findBranch(state.branchKey) : null;
+  const node = branch && state.twigId ? getNode(branch, state.twigId) : null;
+
+  if (state.testIndex !== null) {
+    const t = tree.tests[state.testIndex];
+    if (t) {
+      panel.innerHTML = `
+        <p class="kicker">检验 · 0${state.testIndex + 1}</p>
+        <h2 tabindex="-1" lang="fr">${t.s}</h2>
+        <p class="translation" lang="zh-CN">${t.zh}</p>
+        <div class="breakdown">
+          ${t.parts.map(([k, v]) => `<div><span>${k}</span><b lang="fr">${v}</b></div>`).join('')}
+        </div>
+        <p class="note">${t.note}</p>
+        <p class="hint">再点主枝或叶子，回到结构图。</p>
+      `;
+      return;
+    }
+  }
+
+  if (node) {
+    const audio = node.recording
+      ? `<div class="audio"><audio controls preload="none" aria-label="播放法语示例音频" src="../pronunciation-tree/recordings/${node.recording}.mp3"></audio><p>UT Austin《Français interactif》第 ${node.chapter} 章 · CC BY 3.0</p></div>`
+      : '';
+    const sub = subLayer(branch, node.id);
+    const kicker = `树枝 ${branch.key} · ${branch.name}${sub ? ` · ${sub[0]} ${sub[1]}` : ''}`;
+    const href = state.tree === 'grammar'
+      ? `../grammar-tree/index.html#${node.id}`
+      : `../pronunciation-tree/index.html#${node.id}`;
+    const hook = node.authored
+      ? '<p class="hint">这条是为补缺口新增的节点，旧练习页还没有对应条目。</p>'
+      : `<a class="btn" href="${href}">打开旧练习页 →</a>`;
+    panel.innerHTML = `
+      <p class="kicker">${kicker}</p>
+      <h2 tabindex="-1"><span class="id">${node.id}</span>${node.name}</h2>
+      <p class="role">${node.role}</p>
+      <ul class="examples">${node.examples.map(e => `<li lang="fr">${e.replace(/<span class="gloss">/g, '<span class="gloss" lang="zh-CN">')}</li>`).join('')}</ul>
+      ${node.note ? `<p class="note">${node.note}</p>` : ''}
+      ${audio}
+      ${hook}
+    `;
+    return;
+  }
+
+  if (branch) {
+    const groups = branch.subs ? branch.subs.map(([code, label, ids]) => `
+      <section class="node-group">
+        <h3><b>${code}</b>${label}<small>${ids.length} 条</small></h3>
+        <div class="twig-grid">
+          ${ids.map(id => {
+            const n = getNode(branch, id);
+            if (!n) return '';
+            return `<button type="button" data-twig="${id}" aria-pressed="false"><span class="id">${id}</span><span>${n.name}</span>${n.anchor ? '<span class="anchor-mark" aria-label="树上的锚点">●</span>' : ''}</button>`;
+          }).join('')}
+        </div>
+      </section>`).join('') : '';
+    const total = branch.subs ? branch.subs.reduce((n, sub) => n + sub[2].length, 0) : branch.twigs.length;
+    panel.innerHTML = `
+      <p class="kicker">树枝 ${branch.key}</p>
+      <h2 tabindex="-1">${branch.name}</h2>
+      <p class="lead">${branch.note}</p>
+      ${branch.subs ? `<div class="node-groups">${groups}</div>` : `<div class="twig-grid">${branch.twigs.map(t => `<button type="button" data-twig="${t.id}" aria-pressed="false"><span class="id">${t.id}</span><span>${t.name}</span></button>`).join('')}</div>`}
+      <p class="hint">${branch.subs ? `全枝 ${total} 条，带 ● 的是树上的锚点叶子；点任一条看例子和旧练习入口。` : '点一片叶子，看例子和旧练习入口。'}</p>
+    `;
+    panel.querySelectorAll('[data-twig]').forEach(btn => {
+      btn.addEventListener('click', (e) => select(branch.key, btn.dataset.twig, { focusPanel: e.detail === 0 }));
+    });
+    return;
+  }
+
+  const d = tree.defaultPanel;
+  panel.innerHTML = `
+    <p class="kicker">读法</p>
+    <h2 tabindex="-1">${tree.trunkTitle}</h2>
+    <p class="lead">${tree.trunkNote}</p>
+    <div class="compare">
+      <div><span>${d.compare[0][0]}</span><p>${d.compare[0][1]}</p></div>
+      <div class="new"><span>${d.compare[1][0]}</span><p>${d.compare[1][1]}</p></div>
+    </div>
+    <div class="legend">
+      ${d.legend.map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`).join('')}
+    </div>
+    <p class="hint">点主枝看这一枝管什么；点叶子看例子和旧练习入口。${state.tree === 'grammar' ? '全量 48 条按枝列在树下的清单里。' : ''}</p>
+  `;
+}
+
+function renderTests() {
+  const tree = currentTree();
+  tests.innerHTML = `<p class="tests-title">六个检验</p>` + tree.tests.map((t, i) => `
+    <button type="button" class="test" data-i="${i}" aria-pressed="false">
+      <span class="test-no">0${i + 1}</span>
+      <span class="test-body"><strong lang="fr">${t.s}</strong><small>${t.tag}</small><span class="zh" lang="zh-CN">${t.zh}</span></span>
+    </button>
+  `).join('');
+  tests.querySelectorAll('.test').forEach(btn => {
+    btn.addEventListener('click', () => selectTest(Number(btn.dataset.i)));
+  });
+}
+
+function renderInventory() {
+  const host = document.getElementById('inventory');
+  const tree = currentTree();
+  if (state.tree !== 'grammar' || !tree.branches.every(b => b.subs)) {
+    host.hidden = true;
+    host.innerHTML = '';
+    return;
+  }
+  host.hidden = false;
+  const total = tree.branches.reduce((n, b) => n + b.subs.reduce((m, sub) => m + sub[2].length, 0), 0);
+  host.innerHTML = `
+    <div class="inv-head">
+      <h2 id="inv-title">全量清单 · ${total} 条</h2>
+      <p>A1–B2 核心语法，五枝各管一层；树上标出的是每枝的锚点叶子，其余条目都在这里，不缺项。点任一条看例子。</p>
+    </div>
+    <div class="inv-grid">
+      ${tree.branches.map(branch => {
+        const count = branch.subs.reduce((n, sub) => n + sub[2].length, 0);
+        return `<section class="inv-branch">
+          <h3><span class="key">${branch.key}</span>${branch.name}<small>${count} 条</small></h3>
+          ${branch.subs.map(([code, label, ids]) => `
+            <div class="inv-sub">
+              <h4><b>${code}</b>${label}</h4>
+              <div class="inv-nodes">
+                ${ids.map(id => {
+                  const n = getNode(branch, id);
+                  return n ? `<button type="button" data-branch="${branch.key}" data-twig="${id}" aria-pressed="false"><span class="id">${id}</span>${n.name}</button>` : '';
+                }).join('')}
+              </div>
+            </div>`).join('')}
+        </section>`;
+      }).join('')}
+    </div>
+    <p class="inv-note">不含简单过去时、虚拟式过去时等文学时态；G43–G48 是为补缺口新增的节点，例句为自拟。</p>
+  `;
+  host.querySelectorAll('button[data-twig]').forEach(btn => {
+    btn.addEventListener('click', (e) => select(btn.dataset.branch, btn.dataset.twig, { focusPanel: e.detail === 0, scrollPanel: true }));
+  });
+  applyActive();
+}
+
+function setTree(name) {
+  state.tree = name;
+  state.branchKey = null;
+  state.twigId = null;
+  state.testIndex = null;
+  tabs.forEach(tab => {
+    const on = tab.dataset.tree === name;
+    tab.classList.toggle('active', on);
+    tab.setAttribute('aria-pressed', String(on));
+  });
+  renderTree();
+  renderTests();
+  renderInventory();
+  renderPanel();
+}
+
+tabs.forEach(tab => tab.addEventListener('click', () => setTree(tab.dataset.tree)));
+
+// Theme
+function setTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  themeBtn.textContent = mode === 'dark' ? '浅色' : '深色';
+  try { localStorage.setItem('tree-prototype-theme', mode); } catch (_) {}
+}
+(function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem('tree-prototype-theme'); } catch (_) {}
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  setTheme(saved || (prefersDark ? 'dark' : 'light'));
+})();
+themeBtn.addEventListener('click', () => {
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+
+setTree('grammar');
+</script>
+</body>
+</html>
