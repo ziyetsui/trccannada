@@ -449,30 +449,39 @@
   .inv-sub { margin-top: 10px; }
   .inv-sub h4 { margin: 0 0 5px; color: var(--muted); font-size: .76rem; font-weight: 600; }
   .inv-sub h4 b { margin-right: 5px; color: var(--accent); }
-  .inv-nodes { display: flex; flex-wrap: wrap; gap: 5px; }
+  .inv-nodes { display: grid; grid-template-columns: 1fr; gap: 6px; }
   .inv-nodes button {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+    display: block;
+    width: 100%;
     min-height: 34px;
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--paper);
     color: var(--ink);
-    padding: 5px 8px;
+    padding: 7px 10px;
     font: inherit;
     font-size: .78rem;
-    line-height: 1.25;
+    line-height: 1.35;
     text-align: left;
     cursor: pointer;
   }
+  .inv-nodes button .head { display: flex; align-items: baseline; gap: 6px; }
+  .inv-nodes button .eg { display: block; margin-top: 3px; color: var(--muted); font-size: .72rem; line-height: 1.45; }
+  .inv-nodes button .eg b { color: var(--accent); font-weight: 600; }
+  .inv-nodes button .eg .gloss { color: var(--muted); font-size: .68rem; }
   .inv-nodes button:hover { border-color: var(--accent); }
   .inv-nodes button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .inv-nodes .id { color: var(--muted); font-size: .7rem; font-variant-numeric: tabular-nums; }
   .inv-nodes button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .inv-nodes button.active .id { color: #fff; opacity: .85; }
+  .inv-nodes button.active .eg,
+  .inv-nodes button.active .eg .gloss { color: rgba(255,255,255,.85); }
+  .inv-nodes button.active .eg b { color: #fff; }
   html[data-theme="dark"] .inv-nodes button.active { color: #06231a; }
   html[data-theme="dark"] .inv-nodes button.active .id { color: #06231a; opacity: .7; }
+  html[data-theme="dark"] .inv-nodes button.active .eg,
+  html[data-theme="dark"] .inv-nodes button.active .eg .gloss { color: rgba(6,35,26,.75); }
+  html[data-theme="dark"] .inv-nodes button.active .eg b { color: #06231a; }
   .inv-note { margin: 14px 0 0; color: var(--muted); font-size: .78rem; }
   @media (max-width: 900px) {
     .inv-grid { grid-template-columns: 1fr 1fr; }
@@ -1345,7 +1354,7 @@ function renderInventory() {
   host.innerHTML = `
     <div class="inv-head">
       <h2 id="inv-title">全量清单 · ${total} 条</h2>
-      <p>A1–B2 核心语法，五枝各管一层；树上标出的是每枝的锚点叶子，其余条目都在这里，不缺项。点任一条看例子。</p>
+      <p>A1–B2 核心语法，五枝各管一层；树上标出的是每枝的锚点叶子，其余条目都在这里，不缺项。每条都带一个例句，点开看完整讲解。</p>
     </div>
     <div class="inv-grid">
       ${tree.branches.map(branch => {
@@ -1358,7 +1367,12 @@ function renderInventory() {
               <div class="inv-nodes">
                 ${ids.map(id => {
                   const n = getNode(branch, id);
-                  return n ? `<button type="button" data-branch="${branch.key}" data-twig="${id}" aria-pressed="false"><span class="id">${id}</span>${n.name}</button>` : '';
+                  if (!n) return '';
+                  const eg = (n.examples && n.examples[0]) || '';
+                  return `<button type="button" data-branch="${branch.key}" data-twig="${id}" aria-pressed="false">
+                    <span class="head"><span class="id">${id}</span>${n.name}</span>
+                    <span class="eg">${eg}</span>
+                  </button>`;
                 }).join('')}
               </div>
             </div>`).join('')}
