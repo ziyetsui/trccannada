@@ -336,6 +336,13 @@
     line-height: 1.5;
   }
   .examples b { color: var(--accent); }
+  .examples .zh {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: .82rem;
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
   .breakdown { display: grid; gap: 6px; margin: 14px 0; }
   .breakdown div {
     display: grid;
@@ -585,6 +592,7 @@ const TREES = {
               'Les billets ? Tu <b>les</b> gardes.',
               'Ce contrat ? Nous <b>le</b> signerons lundi.'
             ],
+            zh: ['这台打印机？我来修它。', '那些票？你留着。', '这份合同？我们周一会签。'],
             note: '陈述句里代词放在变位动词之前，这是法语和英语最不一样的地方之一。肯定命令式（Donne-le-lui）和不定式（le lui donner）里位置不同；否定和复合过去时还要再判断。'
           },
           {
@@ -595,6 +603,7 @@ const TREES = {
               'Aux voisins ? Nous <b>leur</b> parlons.',
               'À Farid ? Elle <b>lui</b> répondra.'
             ],
+            zh: ['你姑姑？我给她打电话。', '邻居们？我们跟他们说。', '法里德？她会回复他。'],
             note: 'lui / leur 回指「à + 人」。和直接宾语代词同现时，顺序通常是 le → lui，例如 Je le lui donne。'
           }
         ]
@@ -616,6 +625,7 @@ const TREES = {
               'En ce moment, ils <b>sont en train de</b> charger le camion. <span class="gloss">（进行）</span>',
               'Je <b>suis en train de</b> relire ma lettre.'
             ],
+            zh: ['每周四，她都卖奶酪。', '现在，他们正在装卡车。', '我正在重读我的信。'],
             note: '现在时同时可以表达习惯和当前动作；要明确突出「正在进行」，才用 être en train de。高亮的是整个结构，不是单独的 de。'
           },
           {
@@ -626,6 +636,7 @@ const TREES = {
               'Tu <b>as choisi</b> le menu lundi.',
               'Elle <b>a perdu</b> son badge ce matin.'
             ],
+            zh: ['我们昨天收到了包裹。', '你周一选了菜单。', '她今早丢了工牌。'],
             note: 'avoir 的现在时加过去分词，表达一个完成的事件；过去分词的配合要看宾语的位置。'
           }
         ]
@@ -648,6 +659,7 @@ const TREES = {
               'Elle <b>n’</b>habite pas ici. <span class="gloss">（省音）</span>',
               'Je <b>n’</b>ai <b>que</b> dix minutes. <span class="gloss">（只有十分钟）</span>'
             ],
+            zh: ['我不认识这个街区。', '我们不收支票。', '她不住这儿。', '我只有十分钟。'],
             note: '书面否定常用 ne…pas 包围变位动词；否定的是整个谓语，不是单独一个词。ne…que 不表示否定，而是「只」：Je n’ai que dix minutes。'
           },
           {
@@ -659,6 +671,7 @@ const TREES = {
               '<b>Où</b> puis-je imprimer ce formulaire ?',
               '<b>Quel</b> bus va au centre-ville ?'
             ],
+            zh: ['配送费多少钱？', '您为什么这么早走？', '我在哪儿能打印这张表格？', '哪路公交车去市中心？'],
             note: '先确定要获得什么信息，再选疑问词和句型：qui / que / quoi 问人还是物，quel 直接修饰名词；语调、est-ce que 和倒装是三种不同的入口。'
           }
         ]
@@ -681,6 +694,7 @@ const TREES = {
               'Voici un reçu. Gardez <b>le</b> reçu. <span class="gloss">（定冠词）</span>',
               'J’adore <b>les</b> fraises. <span class="gloss">（泛指整个类别）</span>'
             ],
+            zh: ['我在找一间空的隔间。', '这是收据。请保管好这张收据。', '我喜欢草莓（泛指所有草莓）。'],
             note: '冠词不是可有可无的装饰，它决定「哪一间 / 哪一张」。第一次引入和再次指回，冠词常常不同。它是名词组的核心材料，不是谓语组的补语槽位。'
           },
           {
@@ -691,6 +705,7 @@ const TREES = {
               'Des portes <b>blanches</b> donnent sur la cour.',
               'C’est mon <b>ancien</b> bureau. <span class="gloss">（以前的办公室）</span>'
             ],
+            zh: ['一个准确的回答就够了。', '几扇白色的门通向院子。', '这是我以前的办公室。'],
             note: '形容词要和被修饰的名词配合；有的词换位置会换意义，ancien 放在名词前后意思不同。'
           }
         ]
@@ -711,6 +726,7 @@ const TREES = {
               'Au Canada, elle travaille. <span class="gloss">（同一句，背景前置）</span>',
               'Je lis <b>dans</b> le salon. <span class="gloss">（地点背景，不是动词要求的补语）</span>'
             ],
+            zh: ['她在加拿大工作。', '在加拿大，她工作。', '我在客厅看书。'],
             note: '地点背景可以移动；方向和来源（revenir de、aller chez）是动词补语，不能靠「地点」两个字一起记。'
           },
           {
@@ -721,6 +737,7 @@ const TREES = {
               'La salle est libre <b>jusqu’à</b> midi.',
               'Le car passe toutes <b>les</b> vingt minutes.'
             ],
+            zh: ['商店十九点关门。', '房间空到中午。', '大巴每二十分钟一班。'],
             note: '截止、起始、周期各有固定形式；时间补语的位置比动词补语自由，但意义不能混。'
           }
         ]
@@ -1278,7 +1295,7 @@ function renderPanel() {
       <p class="kicker">${kicker}</p>
       <h2 tabindex="-1"><span class="id">${node.id}</span>${node.name}</h2>
       <p class="role">${node.role}</p>
-      <ul class="examples">${node.examples.map(e => `<li lang="fr">${e.replace(/<span class="gloss">/g, '<span class="gloss" lang="zh-CN">')}</li>`).join('')}</ul>
+      <ul class="examples">${node.examples.map((e, i) => `<li lang="fr">${e.replace(/<span class="gloss">/g, '<span class="gloss" lang="zh-CN">')}${node.zh && node.zh[i] ? `<span class="zh" lang="zh-CN">${node.zh[i]}</span>` : ''}</li>`).join('')}</ul>
       ${node.note ? `<p class="note">${node.note}</p>` : ''}
       ${audio}
       ${hook}
