@@ -490,6 +490,9 @@
   html[data-theme="dark"] .inv-nodes button.active .eg .gloss { color: rgba(6,35,26,.75); }
   html[data-theme="dark"] .inv-nodes button.active .eg b { color: #06231a; }
   .inv-note { margin: 14px 0 0; color: var(--muted); font-size: .78rem; }
+  .inv-link { margin: 8px 0 0; font-size: .8rem; }
+  .inv-link a { color: var(--accent); text-decoration: none; }
+  .inv-link a:hover { text-decoration: underline; }
   @media (max-width: 900px) {
     .inv-grid { grid-template-columns: 1fr 1fr; }
     .inv-nodes button { min-height: 44px; }
@@ -1372,6 +1375,7 @@ function renderInventory() {
     <div class="inv-head">
       <h2 id="inv-title">全量清单 · ${total} 条</h2>
       <p>A1–B2 核心语法，五枝各管一层；树上标出的是每枝的锚点叶子，其余条目都在这里，不缺项。每条都带一个例句，点开看完整讲解。</p>
+      <p class="inv-link"><a href="inventory-box.html">看 48 格示意图 →</a></p>
     </div>
     <div class="inv-grid">
       ${tree.branches.map(branch => {
@@ -1439,6 +1443,22 @@ themeBtn.addEventListener('click', () => {
 });
 
 setTree('grammar');
+
+(function initNodeFromQuery() {
+  const id = new URLSearchParams(location.search).get('node');
+  if (!id) return;
+  const tree = currentTree();
+  for (const branch of tree.branches) {
+    if (branch.subs && branch.subs.some(sub => sub[2].includes(id))) {
+      select(branch.key, id, { scrollPanel: false });
+      return;
+    }
+    if (!branch.subs && branch.twigs.some(t => t.id === id)) {
+      select(branch.key, id, { scrollPanel: false });
+      return;
+    }
+  }
+})();
 </script>
 </body>
 </html>

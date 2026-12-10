@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>48 格，每格都有例子</title>
+<style>
+  :root{
+    --paper:#f4f1e7; --card:#fbf9f3; --ink:#1e2a24; --muted:#6c7a71; --line:#d9d5c6;
+    --green:#1f5c43; --green-soft:#e3ece4;
+    --direct:#2f6b74; --direct-soft:#e0edee;
+    --indirect:#a85d3c; --indirect-soft:#f4e6de;
+    --verb:#8a6a2f; --verb-soft:#f0e8d2;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--paper)}
+  body{margin:0;color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.65}
+  .fr{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif}
+  main{max-width:1080px;margin:0 auto;padding:56px 32px 80px}
+
+  header{margin-bottom:32px}
+  .eyebrow{display:inline-block;margin:0 0 14px;padding:4px 12px;border-radius:999px;
+    background:var(--green);color:#f2efe4;font-size:12px;letter-spacing:.08em}
+  h1{margin:0 0 10px;font-size:40px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+  .lede{margin:0;color:var(--muted);font-size:16px}
+
+  section{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:30px 32px;margin-bottom:22px}
+  .layer-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .layer-num{font-family:"Iowan Old Style",Palatino,serif;font-size:13px;font-weight:700;
+    color:var(--green);border:1px solid var(--green);border-radius:6px;padding:0 8px}
+  h2{margin:0;font-size:14px;font-weight:600;letter-spacing:.06em;color:var(--green)}
+  .hint{margin:4px 0 20px;color:var(--muted);font-size:14px}
+
+  .legend-row{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:16px}
+  .legend-row i{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid var(--line);
+    background:var(--paper);margin-right:6px;vertical-align:-1px}
+  .legend-row i.on{background:var(--green);border-color:var(--green)}
+
+  .box{display:grid;gap:10px}
+  .grp{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start;
+    padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:#f8f5ec}
+  .grp-head{display:flex;align-items:baseline;gap:8px;padding-top:4px}
+  .grp-head .k{
+    display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;
+    background:var(--green-soft);color:var(--green);font-size:11px;font-weight:700;
+  }
+  .grp-head h3{margin:0;font-size:13px}
+  .grp-head small{display:block;color:var(--muted);font-size:11px}
+  .cells{display:flex;flex-wrap:wrap;gap:5px}
+  .cell{width:46px;height:34px;border-radius:7px;border:1px solid var(--line);
+    display:grid;place-items:center;font-size:10.5px;color:var(--muted);
+    font-variant-numeric:tabular-nums;background:var(--card)}
+  .cell{font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+  .cell:hover{border-color:var(--green)}
+  .cell:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .cell.active{outline:2px solid var(--green);outline-offset:2px}
+  .cell.on{background:var(--green);border-color:var(--green);color:#f4f1e7;font-weight:600}
+  .cell.on.active{outline-color:var(--ink)}
+
+  .detail{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+  .side{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#f8f5ec}
+  .side .id{
+    display:inline-block;padding:2px 8px;border-radius:6px;background:var(--green-soft);
+    color:var(--green);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;
+  }
+  .side h3{margin:8px 0 6px;font-size:19px}
+  .side p{margin:0;font-size:13px;color:var(--muted)}
+  .side .example{font-size:20px;margin:0 0 2px}
+  .side .example b{color:var(--green)}
+  .side a{color:var(--green);text-decoration:none}
+  .side a:hover{text-decoration:underline}
+  .side .zh{font-size:13px;color:var(--muted);margin:0}
+  .side .more{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+
+  ol.steps{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 46px;
+    border-bottom:1px dashed var(--line);font-size:15px}
+  ol.steps li:last-child{border-bottom:0}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:11px;
+    width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+    background:var(--green);color:#f6f3ea;font-size:13px;font-weight:600}
+
+  .note{margin:20px 0 0;padding:14px 18px;border-left:3px solid var(--green);
+    background:var(--green-soft);border-radius:0 10px 10px 0;font-size:14px;color:#2c4136}
+
+  footer{text-align:center;margin-top:30px}
+  .formula{display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:14px 22px;
+    border-radius:999px;background:var(--green);color:#f2efe4;font-size:15px}
+  .formula b{color:#fff;font-weight:600}
+  .credit{margin:18px 0 0;font-size:12px;color:var(--muted)}
+
+  @media (max-width:820px){
+    main{padding:32px 16px 56px}
+    section{padding:22px 20px}
+    h1{font-size:30px}
+    .grp{grid-template-columns:1fr;gap:8px}
+    .cell{width:40px;height:32px;font-size:10px}
+    .detail{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <p class="eyebrow">全量清单 · 48 条</p>
+    <h1>48 格，每格都有例子</h1>
+    <p class="lede">10 格挂在树上，38 格排在清单里；拉开任意一格，都有一个说法和一个样本。</p>
+  </header>
+
+  <section>
+    <div class="layer-head"><span class="layer-num">01</span><h2>先看盒子的样子</h2></div>
+    <p class="hint">五枝各占一格区域；深色的是树上能直接点到的十片叶子。</p>
+
+    <div class="legend-row">
+      <span><i class="on"></i>树上锚点叶子 · 10</span>
+      <span><i></i>清单里的其余条目 · 38</span>
+    </div>
+
+    <div class="box">
+      <div class="grp">
+        <div class="grp-head"><span class="k">A</span><div><h3>槽位怎么填</h3><small>5 条</small></div></div>
+        <div class="cells">
+          <button type="button" class="cell on" data-id="G29">G29</button><button type="button" class="cell on" data-id="G30">G30</button>
+          <button type="button" class="cell" data-id="G31">G31</button><button type="button" class="cell" data-id="G42">G42</button><button type="button" class="cell" data-id="G47">G47</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="grp-head"><span class="k">B</span><div><h3>动词怎么变</h3><small>18 条</small></div></div>
+        <div class="cells">
+          <button type="button" class="cell" data-id="G01">G01</button><button type="button" class="cell" data-id="G02">G02</button><button type="button" class="cell" data-id="G03">G03</button>
+          <button type="button" class="cell" data-id="G04">G04</button><button type="button" class="cell" data-id="G05">G05</button><button type="button" class="cell" data-id="G17">G17</button>
+          <button type="button" class="cell" data-id="G48">G48</button>
+          <button type="button" class="cell on" data-id="G08">G08</button><button type="button" class="cell on" data-id="G09">G09</button>
+          <button type="button" class="cell" data-id="G10">G10</button><button type="button" class="cell" data-id="G11">G11</button><button type="button" class="cell" data-id="G12">G12</button>
+          <button type="button" class="cell" data-id="G13">G13</button><button type="button" class="cell" data-id="G14">G14</button><button type="button" class="cell" data-id="G15">G15</button>
+          <button type="button" class="cell" data-id="G16">G16</button><button type="button" class="cell" data-id="G44">G44</button>
+          <button type="button" class="cell" data-id="G20">G20</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="grp-head"><span class="k">C</span><div><h3>句子怎么变形</h3><small>6 条</small></div></div>
+        <div class="cells">
+          <button type="button" class="cell on" data-id="G06">G06</button><button type="button" class="cell on" data-id="G07">G07</button>
+          <button type="button" class="cell" data-id="G37">G37</button><button type="button" class="cell" data-id="G18">G18</button>
+          <button type="button" class="cell" data-id="G24">G24</button><button type="button" class="cell" data-id="G21">G21</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="grp-head"><span class="k">D</span><div><h3>名词组怎么长</h3><small>9 条</small></div></div>
+        <div class="cells">
+          <button type="button" class="cell on" data-id="G25">G25</button><button type="button" class="cell" data-id="G26">G26</button>
+          <button type="button" class="cell" data-id="G27">G27</button><button type="button" class="cell" data-id="G28">G28</button>
+          <button type="button" class="cell" data-id="G32">G32</button><button type="button" class="cell on" data-id="G35">G35</button>
+          <button type="button" class="cell" data-id="G36">G36</button><button type="button" class="cell" data-id="G46">G46</button><button type="button" class="cell" data-id="G43">G43</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="grp-head"><span class="k">E</span><div><h3>背景怎么加</h3><small>10 条</small></div></div>
+        <div class="cells">
+          <button type="button" class="cell on" data-id="G40">G40</button><button type="button" class="cell on" data-id="G41">G41</button>
+          <button type="button" class="cell" data-id="G19">G19</button><button type="button" class="cell" data-id="G22">G22</button><button type="button" class="cell" data-id="G23">G23</button>
+          <button type="button" class="cell" data-id="G33">G33</button><button type="button" class="cell" data-id="G34">G34</button><button type="button" class="cell" data-id="G38">G38</button>
+          <button type="button" class="cell" data-id="G39">G39</button><button type="button" class="cell" data-id="G45">G45</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">48 是 <b>10 + 38</b>：树上十片给锚点，其余全部排进清单，一条不落。</p>
+  </section>
+
+  <section>
+    <div class="layer-head"><span class="layer-num">02</span><h2>拉开一格看看</h2></div>
+    <p class="hint">点上面任意一格；这里会显示它的名字、规则和例句。</p>
+
+    <div class="detail">
+      <div class="side">
+        <span class="id" id="d-id">G29</span>
+        <h3 id="d-name">直接宾语代词</h3>
+        <p id="d-rule"></p>
+        <div class="more">点开原型页还能看到：完整规则、另外两个例句、旧练习页入口。</div>
+        <div class="more"><a id="d-link" href="#">在原型页打开 →</a></div>
+      </div>
+      <div class="side">
+        <p class="example fr" id="d-ex"></p>
+        <p class="zh" id="d-zh"></p>
+        <div class="more">清单里的每一格，都是这样的结构：编号 + 名字 + 一个样本。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="layer-head"><span class="layer-num">03</span><h2>怎么用这盒格子</h2></div>
+    <p class="hint">从树上进，还是从清单进，落到同一个地方。</p>
+    <ol class="steps">
+      <li>先看树上十片深色叶子，挑一个现在最想弄懂的。</li>
+      <li>找不到，就在清单里按枝翻：A 槽位、B 动词、C 句子、D 名词组、E 背景。</li>
+      <li>拉开一格，先读那句例子，再点开看完整规则和另外两句。</li>
+    </ol>
+    <p class="note">清单不是目录，是盒子：<b>每格外面都印着样本，想学哪个拉哪个。</b></p>
+  </section>
+
+  <footer>
+    <div class="formula">
+      <span><b>48</b> 格</span>
+      <span>·</span>
+      <span><b>10</b> 片在树上</span>
+      <span>·</span>
+      <span>每格<b>一个例子</b></span>
+    </div>
+    <p class="credit">结构试作 · 对应 tree-prototype 全量清单</p>
+  </footer>
+
+</main>
+<script>
+const DATA = {"G29": {"n": "直接宾语代词", "r": "用 le、la、les 等回指直接宾语，通常放在变位动词之前。", "e": "Cette imprimante ? Je <b>la</b> répare.", "z": "这台打印机？我来修它。", "b": "A"}, "G30": {"n": "间接宾语代词", "r": "对 parler à、téléphoner à 等搭配，区分 lui 和 leur。", "e": "À ta tante ? Je <b>lui</b> téléphone.", "z": "你姑姑？我给她打电话。", "b": "A"}, "G31": {"n": "y、en 与代词位置", "r": "y 可指地点，en 可指由 de 引出的数量；留意与其他代词的次序。", "e": "À la piscine ? J’<b>y</b> vais samedi.<span class=\"gloss\">（地点）</span>", "z": "游泳池？我周六去那儿。", "b": "A"}, "G42": {"n": "动词选择介词", "r": "把动词和它要求的补语一起学。", "e": "Il dépend <b>de</b> sa sœur.<span class=\"gloss\">（依靠）</span>", "z": "他依赖他姐姐。", "b": "A"}, "G47": {"n": "c’est 与 il est", "r": "指认用 c’est；说职业、身份或描述状态用 il est。", "e": "<b>C’est</b> un professeur.", "z": "这是一位老师。", "b": "A"}, "G01": {"n": "主语与 être", "r": "être 随主语变位，用来说明身份、地点或状态。", "e": "Les archives <b>sont</b> au sous-sol.<span class=\"gloss\">（être）</span>", "z": "档案在地下室。", "b": "B"}, "G02": {"n": "用 avoir 表达拥有与感受", "r": "年龄、饥饿和某些身体感受用 avoir 加名词。", "e": "Mon oncle <b>a</b> soixante ans.<span class=\"gloss\">（avoir）</span>", "z": "我叔叔六十岁。", "b": "B"}, "G03": {"n": "规则动词：-er / -ir / -re", "r": "三组规则动词各有固定词尾，先认组，再加词尾。", "e": "Nous <b>classons</b> les reçus.<span class=\"gloss\">（classer）</span>", "z": "我们给收据分类。", "b": "B"}, "G04": {"n": "常见不规则动词", "r": "高频动词常有多个词干，和主语一起提取。", "e": "Ils <b>font</b> la queue dehors.<span class=\"gloss\">（faire，现在时）</span>", "z": "他们在外面排队。", "b": "B"}, "G05": {"n": "代词式动词", "r": "主语决定自反代词的人称，动词仍需变位。", "e": "Je <b>me</b> repose après le trajet.<span class=\"gloss\">（代词）</span>", "z": "我在路程结束后休息。", "b": "B"}, "G17": {"n": "情态与义务", "r": "pouvoir、vouloir、devoir 等变位后接不定式。", "e": "Nous <b>devons</b> porter un casque.<span class=\"gloss\">（devoir，现在时）</span>", "z": "我们必须戴头盔。", "b": "B"}, "G48": {"n": "存在句 il y a", "r": "il y a 引出「有 / 存在」，后面接名词组。", "e": "Il y a <b>une pharmacie</b> au coin de la rue.", "z": "街角有一家药店。", "b": "B"}, "G08": {"n": "现在时与正在发生", "r": "现在时可表达习惯或当前动作；en train de 明确突出进行。", "e": "Chaque jeudi, elle <b>vend</b> du fromage. <span class=\"gloss\">（习惯）</span>", "z": "每周四，她卖奶酪。", "b": "B"}, "G09": {"n": "avoir 的复合过去时", "r": "avoir 的现在时加过去分词，表达完成的事件。", "e": "Nous <b>avons reçu</b> le colis hier.", "z": "我们昨天收到了包裹。", "b": "B"}, "G10": {"n": "être 的复合过去时", "r": "这一组动词用 être，过去分词与主语配合。", "e": "Maya <b>est arrivée</b> avant midi.<span class=\"gloss\">（arriver）</span>", "z": "玛雅中午前到了。", "b": "B"}, "G11": {"n": "用未完成过去时铺背景", "r": "描述过去持续的状态或习惯，注意人称词尾。", "e": "À cinq ans, je <b>lisais</b> déjà.<span class=\"gloss\">（lire，过去习惯）</span>", "z": "五岁时，我已经在读书了。", "b": "B"}, "G12": {"n": "区分背景与发生的事件", "r": "用未完成过去时铺场景，用复合过去时推进事件。", "e": "Je <b>cuisinais</b> quand la sonnette a retenti.<span class=\"gloss\">（cuisiner，背景）</span>", "z": "门铃响时，我正在做饭。", "b": "B"}, "G13": {"n": "过去之前", "r": "相对另一个过去时点更早完成，用愈过去时。", "e": "À mon arrivée, le train <b>était parti</b>.<span class=\"gloss\">（partir，已经离站）</span>", "z": "我到的时候，火车已经开走了。", "b": "B"}, "G14": {"n": "起点、时长与以后", "r": "depuis 表持续至参照时点，pendant 表时长，dans 表距将来事件的间隔。", "e": "Il attend ici <b>depuis</b> huit heures.<span class=\"gloss\">（从八点到现在）</span>", "z": "他从八点起就在这里等。", "b": "B"}, "G15": {"n": "近未来", "r": "aller 的现在时接不定式。", "e": "Je <b>vais prévenir</b> le gardien.<span class=\"gloss\">（prévenir，近未来）</span>", "z": "我要去通知门卫。", "b": "B"}, "G16": {"n": "将来与将来之前", "r": "简单将来时说明未来；先将来时定位未来某时之前的完成。", "e": "Demain, vous <b>recevrez</b> un code.<span class=\"gloss\">（recevoir，简单将来时）</span>", "z": "明天，您会收到一个验证码。", "b": "B"}, "G44": {"n": "最近过去 venir de", "r": "venir 的现在时 + de + 不定式，表示刚刚发生。", "e": "Je <b>viens d’arriver</b>.", "z": "我刚到。", "b": "B"}, "G20": {"n": "虚拟式", "r": "必要、愿望或疑虑等框架可要求 que 后用虚拟式。", "e": "Il faut que tu <b>fasses</b> attention.<span class=\"gloss\">（faire）</span>", "z": "你得小心。", "b": "B"}, "G06": {"n": "基本否定", "r": "书面否定常用 ne…pas 包围变位动词。", "e": "Je <b>ne</b> connais <b>pas</b> ce quartier.", "z": "我不认识这个街区。", "b": "C"}, "G07": {"n": "疑问与追问", "r": "按要获得的信息选疑问词，并注意句型。", "e": "<b>Combien</b> coûte la livraison ?", "z": "配送费多少钱？", "b": "C"}, "G37": {"n": "副词与细分否定", "r": "把“不再”“从不”“什么也没有”等意义区分开。", "e": "Elle ne voyage <b>jamais</b> seule.<span class=\"gloss\">（从来不）</span>", "z": "她从不独自旅行。", "b": "C"}, "G18": {"n": "礼貌与建议", "r": "条件式可以弱化请求，或用来提出建议。", "e": "<b>Pourriez</b>‑vous épeler ce nom ?<span class=\"gloss\">（pouvoir，礼貌条件式）</span>", "z": "您能拼写一下这个名字吗？", "b": "C"}, "G24": {"n": "指示与命令", "r": "选择 tu、nous、vous 的命令式，并注意代词位置。", "e": "<b>Fermez</b> la fenêtre, s’il vous plaît.<span class=\"gloss\">（fermer，对 vous）</span>", "z": "请关上窗户。", "b": "C"}, "G21": {"n": "被动与 on", "r": "被动以受事作主语；on 可把行动者留在背景中。", "e": "Les places sont <b>réservées</b> par la mairie.<span class=\"gloss\">（réserver，被动配合）</span>", "z": "座位由市政府预订。", "b": "C"}, "G25": {"n": "冠词与指称", "r": "第一次引入一个对象和再次指向它，冠词常不同。", "e": "Je cherche <b>une</b> cabine libre. <span class=\"gloss\">（不定冠词）</span>", "z": "我在找一间空的隔间。", "b": "D"}, "G26": {"n": "部分冠词与数量", "r": "不定量物质常用部分冠词；数量词组后常用 de。", "e": "Elle ajoute <b>du</b> beurre.<span class=\"gloss\">（部分冠词）</span>", "z": "她加了一些黄油。", "b": "D"}, "G27": {"n": "名词性数", "r": "限定词和名词都有性数线索，部分复数形式不规则。", "e": "Deux <b>chevaux</b> traversent le champ.<span class=\"gloss\">（cheval 的复数）</span>", "z": "两匹马穿过田野。", "b": "D"}, "G28": {"n": "物主与指示限定词", "r": "物主词看被拥有的名词；指示词也受性数及起始音影响。", "e": "Lina présente <b>son</b> amie.<span class=\"gloss\">（她的）</span>", "z": "莉娜介绍她的朋友。", "b": "D"}, "G32": {"n": "自指、互指与泛指", "r": "用重读代词、互指动词和不定代词处理不同指称。", "e": "Lina a construit la table elle-<b>même</b>.<span class=\"gloss\">（亲自）</span>", "z": "莉娜自己做了这张桌子。", "b": "D"}, "G35": {"n": "形容词的位置与配合", "r": "形容词和被修饰名词配合，有的词换位置会换意义。", "e": "Une réponse <b>précise</b> suffit.", "z": "一个准确的回答就够了。", "b": "D"}, "G36": {"n": "比较与最高级", "r": "区分程度比较、同等比较和不规则比较形式。", "e": "Ce quai est <b>aussi</b> long que l’autre.<span class=\"gloss\">（一样长）</span>", "z": "这个站台和另一个一样长。", "b": "D"}, "G46": {"n": "指示代词与物主代词", "r": "用代词替代「限定词 + 名词」，避免重复。", "e": "Ce livre-ci est à moi ; <b>celui-là</b> est à Léa.", "z": "这本书是我的；那本是莱娅的。", "b": "D"}, "G43": {"n": "数字、日期与钟点", "r": "数字、日期和钟点各有固定写法。", "e": "Il a <b>quatre-vingts</b> ans.", "z": "他八十岁。", "b": "D"}, "G40": {"n": "地点背景", "r": "地点类型影响介词，方向和来源也要区分。", "e": "Elle travaille <b>au</b> Canada. <span class=\"gloss\">（地点背景，可移到句首）</span>", "z": "她在加拿大工作。", "b": "E"}, "G41": {"n": "时间边界与频率", "r": "选择表达截止、起始或周期的固定形式。", "e": "Le magasin ferme <b>à</b> dix-neuf heures.", "z": "商店十九点关门。", "b": "E"}, "G19": {"n": "条件句：三组 si", "r": "si 引导的条件句按时间关系分三组。", "e": "Si tu <b>viens</b> demain, appelle-moi. <span class=\"gloss\">（真实条件）</span>", "z": "如果你明天来，给我打电话。", "b": "E"}, "G22": {"n": "间接转述", "r": "把陈述、一般疑问与特殊疑问嵌入主句。", "e": "Elle dit <b>que</b> son bus est complet.<span class=\"gloss\">（转述陈述）</span>", "z": "她说她的公交车满了。", "b": "E"}, "G23": {"n": "不定式与副动词", "r": "同一主语可用不定式或 en＋现在分词连接动作。", "e": "Il révise en <b>marchant</b>.<span class=\"gloss\">（marcher，同时）</span>", "z": "他一边走路一边复习。", "b": "E"}, "G33": {"n": "关系词 qui、que", "r": "看关系词在从句中充当主语还是直接宾语。", "e": "Le bus <b>qui</b> passe ici va au port.<span class=\"gloss\">（从句主语）</span>", "z": "经过这里的公交车开往港口。", "b": "E"}, "G34": {"n": "dont、où 与复合关系词", "r": "从动词支配、地点或介词选择关系形式。", "e": "La ville <b>où</b> je suis né est au nord.<span class=\"gloss\">（地点）</span>", "z": "我出生的城市在北方。", "b": "E"}, "G38": {"n": "原因、结果与目的", "r": "选择连词或介词说明两个动作的逻辑关系。", "e": "Le match est annulé <b>parce que</b> le terrain est gelé.<span class=\"gloss\">（用两个词引出直接原因）</span>", "z": "比赛取消了，因为场地结冰了。", "b": "E"}, "G39": {"n": "对比与让步", "r": "bien que 后用虚拟式，même si 后用直陈式，malgré 后接名词组。", "e": "Bien qu’il <b>ait</b> froid, il continue.<span class=\"gloss\">（avoir）</span>", "z": "尽管他冷，他还是继续。", "b": "E"}, "G45": {"n": "复合关系代词 ce qui / ce que", "r": "先行词未明说或指整件事时，用 ce qui、ce que、ce dont。", "e": "Ce <b>qui</b> me plaît, c’est le calme.", "z": "我喜欢的是安静。", "b": "E"}};
+const LIVE = 'https://ziyetsui.github.io/trccannada/learning-library/tcf-canada/tree-prototype/index.html?node=';
+const $ = id => document.getElementById(id);
+function show(id) {
+  const d = DATA[id];
+  if (!d) return;
+  $('d-id').textContent = id;
+  $('d-name').textContent = d.n;
+  $('d-rule').textContent = d.r;
+  $('d-ex').innerHTML = d.e;
+  $('d-zh').textContent = d.z || '';
+  $('d-zh').style.display = d.z ? '' : 'none';
+  $('d-link').href = LIVE + id;
+  document.querySelectorAll('.cell').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+}
+document.querySelectorAll('.cell').forEach(c => c.addEventListener('click', () => show(c.dataset.id)));
+show('G29');
+</script>
+</body>
+</html>
