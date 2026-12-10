@@ -347,7 +347,8 @@
     border-radius: 0 9px 9px 0;
     background: var(--accent-soft);
   }
-  .breakdown span { color: var(--muted); font-size: .78rem; }
+  .breakdown .part-label, .breakdown small { color: var(--muted); font-size: .78rem; }
+  .breakdown small { display: block; }
   .breakdown b { font-size: .95rem; font-weight: 600; }
   .legend { display: grid; gap: 9px; margin: 14px 0 0; }
   .legend div { display: grid; grid-template-columns: 4.2rem 1fr; gap: 10px; font-size: .9rem; }
@@ -719,33 +720,33 @@ const TREES = {
     tests: [
       {
         s: 'Je le lui donne.', tag: '陈述句里代词在动词前', zh: '我把它给他。', target: { branch: 'A', twig: 'G29' },
-        parts: [['主语', 'Je'], ['直接宾语', 'le'], ['间接宾语', 'lui'], ['动词', 'donne']],
-        note: '两个代词都在变位动词前，顺序是 le → lui；按「主谓宾」的线性顺序写成 Je donne le lui，不是法语。肯定命令式 Donne-le-lui 和不定式 le lui donner 是例外。'
+        parts: [['主语', 'Je', '我'], ['直接宾语', 'le', '它（被给的东西）'], ['间接宾语', 'lui', '给他／她（收东西的人）'], ['动词', 'donne', '给']],
+        note: '在这个陈述句里，le（它）和 lui（给他／她）都在 donne（给）前面，先说给什么，再说给谁。换成肯定命令句，代词移到动词后面：Donne-le-lui !（把它给他／她！）。用不定式时，代词仍在动词前面：le lui donner（把它给他／她）。'
       },
       {
         s: 'Les clés, je les ai prises.', tag: '话题在句外，代词回指', zh: '那些钥匙，我已经拿走了。', target: { branch: 'A', twig: 'G29' },
-        parts: [['话题', 'Les clés'], ['主语', 'je'], ['直接宾语', 'les'], ['动词', 'ai prises']],
-        note: '话题提到句外，句内用 les 回指；过去分词 prises 要和前置的直接宾语 les 配合。'
+        parts: [['话题', 'Les clés', '那些钥匙'], ['主语', 'je', '我'], ['直接宾语', 'les', '它们（指那些钥匙）'], ['动词', 'ai prises', '已经拿走了']],
+        note: '话题提到句外，句内用 les（它们）回指那些钥匙；过去分词 prises（拿走） 要和前置的直接宾语 les 配合。'
       },
       {
         s: 'Il faut que tu viennes.', tag: '主干没有主谓宾', zh: '你得来。', target: { branch: 'A' },
-        parts: [['无人称主语', 'il'], ['动词', 'faut'], ['从句', 'que tu viennes']],
-        note: '主干只有 il faut + 从句；没有「宾语」这个槽位。硬套成「主谓宾」，会看不出 que 从句才是动词要求的补语。这里同时涉及 B3 的虚拟式，但结构问题在 A。'
+        parts: [['无人称主语', 'il', '形式主语，无具体所指'], ['动词', 'faut', '必须、得'], ['从句', 'que tu viennes', '你来（tu viennes 用虚拟式）']],
+        note: '主干是 il faut（必须）加从句；没有「宾语」这个槽位。硬套成「主谓宾」，会看不出 que（引出从句的连词）引出的从句才是动词要求的补语。这里同时涉及 B3 的虚拟式，但结构问题在 A。'
       },
       {
         s: 'Hier, elle est partie tôt.', tag: '复合过去：助动词的选择', zh: '昨天，她很早就走了。', target: { branch: 'B' },
-        parts: [['时间', 'Hier'], ['主语', 'elle'], ['动词', 'est partie'], ['副词', 'tôt']],
-        note: 'être 的复合过去里，过去分词和主语配合（partie）。B2 还管 avoir / être 的选择、未完成过去时和愈过去时。'
+        parts: [['时间', 'Hier', '昨天'], ['主语', 'elle', '她'], ['动词', 'est partie', '离开了'], ['副词', 'tôt', '早']],
+        note: '用 être（是）作助动词的复合过去时里，过去分词和主语配合（partie）。B2 还管 avoir（有）和 être（是）作助动词时的选择、未完成过去时和愈过去时。'
       },
       {
         s: 'Une petite porte blanche.', tag: '形容词位置与性数配合', zh: '一扇白色的小门。', target: { branch: 'D', twig: 'G35' },
-        parts: [['限定词', 'Une'], ['形容词', 'petite'], ['名词', 'porte'], ['形容词', 'blanche']],
-        note: 'petite 在名词前，blanche 在名词后；两个形容词都要和 porte（阴性单数）配合。位置不是随机的，但也不是所有形容词都固定。'
+        parts: [['限定词', 'Une', '一扇'], ['形容词', 'petite', '小的'], ['名词', 'porte', '门'], ['形容词', 'blanche', '白色的']],
+        note: 'petite（小的）在名词前，blanche（白色的）在名词后；两个形容词都要和 porte（门，阴性单数）配合。位置不是随机的，但也不是所有形容词都固定。'
       },
       {
         s: 'Je reste parce qu’il pleut.', tag: '原因从句提供背景', zh: '我留下，因为下雨了。', target: { branch: 'E' },
-        parts: [['主句', 'Je reste'], ['连接', 'parce que'], ['从句', 'il pleut']],
-        note: '原因从句是句补语，可以前置：Parce qu’il pleut, je reste。E2 管这类连接，不把连接词塞进 C 的否定/疑问枝。'
+        parts: [['主句', 'Je reste', '我留下'], ['连接', 'parce que', '因为'], ['从句', 'il pleut', '下雨了']],
+        note: '原因从句是句补语，可以前置：Parce qu’il pleut, je reste.（因为下雨了，我留下。）E2 管这类连接，不把连接词塞进 C 的否定/疑问枝。'
       }
     ]
   },
@@ -852,7 +853,7 @@ const TREES = {
       },
       {
         key: 'D', name: '节奏与语调', angle: 36,
-        note: '节奏组是树干的核心：一组表达一个意义单位，组末音节被突出；语调再决定它是陈述、提问还是感叹。一般疑问句通常句末上升，特殊疑问句和 est-ce que 句型要分开听。',
+        note: '节奏组是树干的核心：一组表达一个意义单位，组末音节被突出；语调再决定它是陈述、提问还是感叹。一般疑问句通常句末上升，特殊疑问句和 用 est-ce que（疑问标记）引出的句型要分开听。',
         twigs: [
           {
             id: 'R1', name: '意群、呼吸与组末突出', short: '意群',
@@ -876,7 +877,7 @@ const TREES = {
             id: 'R3', name: '提问、澄清与请求', short: '疑问语调',
             role: '一般疑问句的语调',
             examples: ['Tu aimes la Provence ?', 'Vous faites de la voile ?', 'Est-ce que vous partez en vacances ?'],
-            note: '一般疑问句通常句末上升；特殊疑问句和 est-ce que 句型要分开听。语调是语法的一部分，不是装饰。',
+            note: '一般疑问句通常句末上升；特殊疑问句和 用 est-ce que（疑问标记）引出的句型要分开听。语调是语法的一部分，不是装饰。',
             recording: '024', chapter: '03'
           }
         ]
@@ -912,33 +913,33 @@ const TREES = {
     tests: [
       {
         s: 'Je visite la cathédrale Notre Dame à Paris.', tag: '两个节奏组，不是一串词', zh: '我在巴黎参观圣母院。', target: { branch: 'D', twig: 'R1' },
-        parts: [['组 1', 'Je visite la cathédrale Notre Dame'], ['组 2', 'à Paris']],
+        parts: [['组 1', 'Je visite la cathédrale Notre Dame', '我参观圣母院'], ['组 2', 'à Paris', '在巴黎']],
         note: '先把「参观什么」说完，再补地点；每组一口气，组末音节被突出。不是每个词都重读，也不是按词数平均切。'
       },
       {
         s: 'Tu aimes la Provence ?', tag: '一般疑问：句末上升', zh: '你喜欢普罗旺斯吗？', target: { branch: 'D' },
-        parts: [['组', 'Tu aimes la Provence'], ['句调', '↗ 句末上升']],
-        note: '一般疑问句通常靠句末上升，不必倒装；特殊疑问句和 est-ce que 句型要分开听，不能一概说「疑问就升」。语调本身就是语法。'
+        parts: [['组', 'Tu aimes la Provence', '你喜欢普罗旺斯吗？'], ['句调', '↗ 句末上升']],
+        note: '一般疑问句通常靠句末上升，不必倒装；特殊疑问句和 用 est-ce que（疑问标记）引出的句型要分开听，不能一概说「疑问就升」。语调本身就是语法。'
       },
       {
         s: 'Ils se sont fiancés en juin, mariés en octobre, et ils ont divorcé en mai.', tag: '按事件顺序听叙事', zh: '他们六月订婚，十月结婚，五月离婚。', target: { branch: 'E', twig: 'D2' },
-        parts: [['事件 1', 'fiancés · juin'], ['事件 2', 'mariés · octobre'], ['事件 3', 'divorcés · mai']],
+        parts: [['事件 1', 'fiancés · juin', '六月订婚'], ['事件 2', 'mariés · octobre', '十月结婚'], ['事件 3', 'divorcés · mai', '五月离婚']],
         note: '先抓事件动词和月份，再靠连接词与组末重音排顺序；不要逐词翻译。'
       },
       {
         s: 'Tu as vu la rue ?', tag: '/y/ 与 /u/ 都圆唇，舌位不同', zh: '你看见那条街了吗？', target: { branch: 'A', twig: 'V1' },
-        parts: [['组', 'Tu as vu la rue'], ['对比', 'rue /ʁy/ — roue /ʁu/']],
+        parts: [['组', 'Tu as vu la rue', '你看见那条街了吗？'], ['对比', 'rue /ʁy/ — roue /ʁu/', '街道和车轮']],
         note: '/y/ 和 /u/ 都圆唇，区别在舌位：/y/ 前、/u/ 后；/i/ 才是不圆唇。不要用汉语 ü 直接替代整词。'
       },
       {
         s: 'beau /bo/ · peau /po/', tag: '清浊对立，不是送气', zh: 'beau 美的 · peau 皮肤', target: { branch: 'B', twig: 'C1' },
-        parts: [['词 1', 'beau /bo/'], ['词 2', 'peau /po/'], ['区别', '/b/ 浊 — /p/ 清']],
+        parts: [['词 1', 'beau /bo/', '美的、漂亮的'], ['词 2', 'peau /po/', '皮肤'], ['区别', '/b/ 浊 — /p/ 清']],
         note: '区别主要在声带振动，不在送气；但清浊还伴随其他线索，别只靠「摸喉咙」一个动作。'
       },
       {
         s: 'les amis', tag: '联诵：/z/ 出现在词界', zh: '朋友们', target: { branch: 'C', twig: 'S2' },
-        parts: [['组', 'les amis'], ['联诵', '/le.z‿a.mi/'], ['不是', '/le.a.mi/']],
-        note: '联诵不是「见到元音就连」，要看词法、固定搭配和语域；这里 les 的词尾 s 在元音前读 /z/。'
+        parts: [['组', 'les amis', '朋友们'], ['联诵', '/le.z‿a.mi/', '词与词之间读出 z 音'], ['不是', '/le.a.mi/', '漏掉了联诵的 z 音']],
+        note: '联诵不是「见到元音就连」，要看词法、固定搭配和语域；这里 les（复数定冠词）的词尾 s 在元音前读 /z/。'
       }
     ]
   }
@@ -1243,7 +1244,7 @@ function renderPanel() {
         <h2 tabindex="-1" lang="fr">${t.s}</h2>
         <p class="translation" lang="zh-CN">${t.zh}</p>
         <div class="breakdown">
-          ${t.parts.map(([k, v]) => `<div><span>${k}</span><b lang="fr">${v}</b></div>`).join('')}
+          ${t.parts.map(([role, text, meaning]) => `<div><span class="part-label">${role}</span><span><b lang="${meaning ? 'fr' : 'zh-CN'}">${text}</b>${meaning ? `<small lang="zh-CN">${meaning}</small>` : ''}</span></div>`).join('')}
         </div>
         <p class="note">${t.note}</p>
         <p class="hint">再点主枝或叶子，回到结构图。</p>
